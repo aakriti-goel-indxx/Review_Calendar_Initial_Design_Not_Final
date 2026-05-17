@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indxx — Review Calendar</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F4F0;--s0:#FFFFFF;--s1:#EDECE8;--s2:#E4E3DE;--s3:#D8D7D0;
+  --b0:rgba(0,0,0,.06);--b1:rgba(0,0,0,.11);--b2:rgba(0,0,0,.18);
+  --t0:#141410;--t1:#3D3C37;--t2:#7A7970;--t3:#AEADA6;
+  --ink:#1A5AA8;--ink-bg:#EAF1FB;--ink-t:#0B3D76;--ink-h:rgba(26,90,168,.09);
+  --ok:#1E6B12;--ok-bg:#E6F3E2;--ok-t:#124509;
+  --warn:#8A5200;--warn-bg:#FDF1DC;--warn-t:#5C3600;
+  --err:#A31B1B;--err-bg:#FCEAEA;--err-t:#6E1010;
+  --purple:#4B38CC;--purple-bg:#EEEDFB;
+  --teal:#0B7260;--teal-bg:#E0F4EF;
+  --amber:#9B6000;--amber-bg:#FDF3DC;
+  --r:6px;--rl:10px;--rx:14px;
+  --sh:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05);
+  --sh-md:0 4px 16px rgba(0,0,0,.10),0 1px 4px rgba(0,0,0,.06);
+  --sh-lg:0 12px 40px rgba(0,0,0,.13),0 2px 8px rgba(0,0,0,.07);
+  --f:'Geist',sans-serif;--fm:'Geist Mono',monospace;
+}
+[data-theme=dark]{
+  --bg:#111109;--s0:#1A1916;--s1:#222119;--s2:#2A2924;--s3:#33322C;
+  --b0:rgba(255,255,255,.05);--b1:rgba(255,255,255,.10);--b2:rgba(255,255,255,.17);
+  --t0:#F0EFE8;--t1:#C0BFB5;--t2:#7A7970;--t3:#4A4940;
+  --ink:#5BA3E8;--ink-bg:#0C2E56;--ink-t:#8EC4F5;--ink-h:rgba(91,163,232,.10);
+  --ok:#7DC46A;--ok-bg:#132B0C;--ok-t:#A8E099;
+  --warn:#E8A838;--warn-bg:#3A2102;--warn-t:#FACCAB;
+  --err:#E84848;--err-bg:#400E0E;--err-t:#FBB8B8;
+  --purple:#8B7EF0;--purple-bg:#1E1A5C;
+  --teal:#4EC9A8;--teal-bg:#082E26;
+  --amber:#E8B048;--amber-bg:#3A2800;
+  --sh:0 1px 3px rgba(0,0,0,.4);--sh-md:0 4px 16px rgba(0,0,0,.5);--sh-lg:0 12px 40px rgba(0,0,0,.6);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{font-family:var(--f);background:var(--bg);color:var(--t0);min-height:100vh;transition:background .2s,color .2s;-webkit-font-smoothing:antialiased}
+
+/* ── TOPBAR ────────────────────────────────────── */
+.tb{position:sticky;top:0;z-index:100;height:50px;background:var(--s0);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 20px;gap:0;box-shadow:var(--sh)}
+.logo{font-family:var(--fm);font-size:16px;font-weight:700;letter-spacing:-.5px;color:var(--t0);margin-right:24px;flex-shrink:0}
+.logo b{color:#C84020}
+.nav{display:flex;height:50px;align-items:stretch}
+.ntab{padding:0 14px;font-size:12px;font-weight:500;color:var(--t2);border:none;border-bottom:2px solid transparent;background:none;font-family:var(--f);cursor:pointer;transition:color .15s,border-color .15s,background .15s;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.ntab:hover{color:var(--t0);background:var(--s1)}
+.ntab.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.user-btn{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:20px;border:1px solid var(--b1);background:var(--s1);cursor:pointer;transition:background .15s}
+.user-btn:hover{background:var(--s2)}
+.av{width:26px;height:26px;border-radius:50%;background:var(--ink-bg);color:var(--ink-t);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:var(--fm);flex-shrink:0}
+.role-badge{font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px}
+.role-Admin{background:var(--err-bg);color:var(--err-t)}
+.role-Manager{background:var(--warn-bg);color:var(--warn-t)}
+.role-Analyst{background:var(--ok-bg);color:var(--ok-t)}
+.role-Viewer{background:var(--s2);color:var(--t2)}
+.toggle-wrap{display:flex;align-items:center;gap:6px}
+.toggle-lbl{font-size:10px;color:var(--t3)}
+.tog{width:38px;height:20px;background:var(--s2);border:1px solid var(--b1);border-radius:10px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.tog::after{content:'';position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--t2);transition:transform .2s,background .2s}
+[data-theme=dark] .tog{background:var(--ink-bg);border-color:var(--ink)}
+[data-theme=dark] .tog::after{transform:translateX(18px);background:var(--ink)}
+.icon-btn-sm{width:30px;height:30px;border-radius:var(--r);border:1px solid var(--b1);background:var(--s1);color:var(--t1);font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s;flex-shrink:0}
+.icon-btn-sm:hover{background:var(--s2)}
+
+/* ── VIEWS ─────────────────────────────────────── */
+.view{display:none;padding:20px 24px;max-width:1400px;margin:0 auto}
+.view.on{display:block}
+
+/* ── SHARED ────────────────────────────────────── */
+.btn{padding:7px 13px;font-size:12px;font-weight:600;font-family:var(--f);border-radius:var(--r);cursor:pointer;border:1px solid var(--b1);background:var(--s0);color:var(--t0);transition:background .15s,border-color .15s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;line-height:1}
+.btn:hover{background:var(--s1)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--ink);color:#fff;border-color:transparent}
+.btn-primary:hover{opacity:.88;background:var(--ink)}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-danger{background:var(--err-bg);color:var(--err-t);border-color:transparent}
+.card{background:var(--s0);border:1px solid var(--b1);border-radius:var(--rl);box-shadow:var(--sh)}
+.tag{display:inline-block;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:600;white-space:nowrap}
+.tag-r{background:var(--purple-bg);color:var(--purple)}
+.tag-b{background:var(--teal-bg);color:var(--teal)}
+.tag-v{background:var(--amber-bg);color:var(--amber)}
+.tag-ok{background:var(--ok-bg);color:var(--ok-t)}
+.tag-warn{background:var(--warn-bg);color:var(--warn-t)}
+.tag-err{background:var(--err-bg);color:var(--err-t)}
+
+/* ── PAGE HEADER ───────────────────────────────── */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;gap:12px}
+.ph-left h1{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.ph-left p{font-size:12px;color:var(--t2);margin-top:3px}
+.ph-right{display:flex;gap:8px;flex-shrink:0}
+
+/* ── STATS ─────────────────────────────────────── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.stat{padding:14px 16px}.stat-l{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;font-weight:600;margin-bottom:5px}
+.stat-v{font-size:22px;font-weight:700;font-family:var(--fm);letter-spacing:-1px}
+.stat-d{font-size:11px;margin-top:4px}
+
+/* ── UPCOMING STRIP ────────────────────────────── */
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px;scrollbar-width:thin;scrollbar-color:var(--b1) transparent}
+.ev-card{flex-shrink:0;min-width:140px;padding:10px 13px;border-radius:var(--rl);border:1px solid var(--b1);border-left-width:3px;background:var(--s0);cursor:pointer;transition:box-shadow .15s,background .15s}
+.ev-card:hover{box-shadow:var(--sh-md);background:var(--s1)}
+.ev-d{font-size:19px;font-weight:700;font-family:var(--fm);letter-spacing:-.5px}
+.ev-m{font-size:9px;color:var(--t3);margin-top:1px}
+.ev-t{font-size:11px;font-weight:600;margin-top:7px}
+.ev-i{font-size:9px;color:var(--t3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.urg{border-left-color:var(--err)}.soon{border-left-color:var(--warn)}.ok-ev{border-left-color:var(--ok)}
+
+/* ── SEARCH ROW ────────────────────────────────── */
+.srow{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.si-wrap{position:relative;flex:1;min-width:200px}
+.si-wrap span{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:13px;pointer-events:none}
+.si{width:100%;padding:7px 12px 7px 28px;font-size:12px;font-family:var(--f);background:var(--s0);border:1px solid var(--b1);border-radius:var(--r);color:var(--t0);outline:none}
+.si:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ink-h)}
+.si::placeholder{color:var(--t3)}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{padding:4px 10px;font-size:11px;font-weight:600;font-family:var(--f);border-radius:16px;cursor:pointer;border:1px solid var(--b1);background:var(--s0);color:var(--t2);transition:all .15s;white-space:nowrap}
+.chip:hover{background:var(--s1)}
+.chip.on{background:var(--ink-bg);color:var(--ink-t);border-color:transparent}
+
+/* ── TABLE ─────────────────────────────────────── */
+.tbl-wrap{border-radius:var(--rl);border:1px solid var(--b1);overflow:hidden;box-shadow:var(--sh);background:var(--s0)}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+thead tr{background:var(--s1);border-bottom:1px solid var(--b1)}
+th{padding:9px 12px;font-weight:600;color:var(--t2);text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--b0);vertical-align:middle;font-size:12px}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{cursor:pointer;transition:background .1s}
+tbody tr:hover{background:var(--s1)}
+.cn{width:26%}.cc{width:12%}.cag{width:10%}.cct{width:10%}.cev{width:22%}.can{width:10%}.cac{width:10%}
+.idx-n{font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idx-s{font-size:10px;color:var(--t3);margin-top:1px;font-family:var(--fm)}
+.agent-badge{display:inline-block;padding:2px 6px;background:var(--s1);border:1px solid var(--b1);border-radius:4px;font-size:10px;color:var(--t1);font-family:var(--fm)}
+.ct-badge{font-size:10px;font-weight:600;padding:2px 6px;border-radius:5px}
+.ct-BL{background:var(--s2);color:var(--t1)}
+.ct-WL{background:#FFF8DC;color:#7A6000}
+.ct-CA{background:var(--ink-bg);color:var(--ink-t)}
+.wf-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:8px;font-size:10px;font-weight:600}
+.wf-todo{background:var(--s2);color:var(--t2)}
+.wf-part{background:var(--warn-bg);color:var(--warn-t)}
+.wf-done{background:var(--ok-bg);color:var(--ok-t)}
+.acts{display:flex;gap:3px}
+.ibt{width:26px;height:26px;border-radius:4px;border:1px solid var(--b1);background:var(--s0);color:var(--t2);font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,color .15s}
+.ibt:hover{background:var(--s1)}
+.ibt.cal:hover{background:var(--ink-bg);color:var(--ink-t)}
+.ibt.edt:hover{background:var(--ok-bg);color:var(--ok-t)}
+.ibt.del:hover{background:var(--err-bg);color:var(--err-t)}
+.pg{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--b0);font-size:11px;color:var(--t2)}
+.pg-btns{display:flex;gap:3px}
+.pg-b{width:26px;height:26px;border-radius:4px;border:1px solid var(--b1);background:var(--s0);color:var(--t1);font-size:11px;font-family:var(--f);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pg-b:hover{background:var(--s1)}
+.pg-b.on{background:var(--ink);color:#fff;border-color:transparent}
+
+/* ── OVERLAY ───────────────────────────────────── */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.ov.on{display:flex}
+.modal{background:var(--s0);border-radius:var(--rx);border:1px solid var(--b1);max-width:96vw;max-height:90vh;overflow-y:auto;box-shadow:var(--sh-lg);animation:mIn .18s ease;scrollbar-width:thin;scrollbar-color:var(--b1) transparent}
+@keyframes mIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.mw-sm{width:440px}.mw-md{width:600px}.mw-lg{width:780px}.mw-xl{width:920px}
+.mh{padding:16px 20px 12px;border-bottom:1px solid var(--b0);display:flex;align-items:flex-start;justify-content:space-between;position:sticky;top:0;background:var(--s0);z-index:5}
+.mh-t{font-size:14px;font-weight:700;letter-spacing:-.2px}
+.mh-s{font-size:11px;color:var(--t2);margin-top:2px}
+.mclose{background:none;border:none;font-size:16px;color:var(--t2);cursor:pointer;padding:2px 5px;border-radius:4px;line-height:1;font-family:var(--f);transition:background .15s,color .15s}
+.mclose:hover{background:var(--err-bg);color:var(--err-t)}
+.mb{padding:18px 20px}
+.mf{padding:12px 20px;border-top:1px solid var(--b0);display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:0;background:var(--s0)}
+
+/* ── MODAL TABS ────────────────────────────────── */
+.mtabs{display:flex;border-bottom:1px solid var(--b1);margin-bottom:16px}
+.mtab{padding:8px 16px;font-size:12px;font-weight:600;font-family:var(--f);color:var(--t2);cursor:pointer;border:none;border-bottom:2px solid transparent;background:none;transition:color .15s,border-color .15s;white-space:nowrap}
+.mtab.on{color:var(--ink);border-bottom-color:var(--ink)}
+.mpanel{display:none}.mpanel.on{display:block}
+
+/* ── FORM ──────────────────────────────────────── */
+.fsec{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--t3);margin:16px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--b0)}
+.fsec:first-child{margin-top:0}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg.full{grid-column:1/-1}
+.flbl{font-size:11px;font-weight:600;color:var(--t1)}
+.req{color:var(--err)}
+.finp,.fsel{padding:7px 10px;font-size:12px;font-family:var(--f);background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);color:var(--t0);outline:none;transition:border-color .15s,box-shadow .15s,background .15s;width:100%}
+.finp:focus,.fsel:focus{border-color:var(--ink);background:var(--s0);box-shadow:0 0 0 3px var(--ink-h)}
+.finp::placeholder{color:var(--t3)}
+.fsel{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23999'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:26px}
+.fhint{font-size:10px;color:var(--t2);margin-top:2px;padding:5px 8px;background:var(--warn-bg);border-radius:4px;border-left:2px solid var(--warn)}
+
+/* ── CONTRACT TYPE CARDS ───────────────────────── */
+.ct-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.ct-card{border:1.5px solid var(--b1);border-radius:var(--rl);padding:10px 12px;cursor:pointer;transition:all .15s;background:var(--s1);text-align:center}
+.ct-card:hover{border-color:var(--ink);background:var(--ink-bg)}
+.ct-card.on{border-color:var(--ink);background:var(--ink-bg);box-shadow:0 0 0 2px var(--ink-h)}
+.ct-icon{font-size:20px;margin-bottom:5px}
+.ct-name{font-size:12px;font-weight:700;color:var(--t0)}
+.ct-desc{font-size:10px;color:var(--t2);margin-top:2px}
+
+/* ── EVENT BLOCKS ──────────────────────────────── */
+.evt-blk{border:1px solid var(--b1);border-radius:var(--r);margin-bottom:6px;overflow:hidden}
+.evt-blk.on{border-color:var(--ink)}
+.evt-hdr{padding:9px 12px;background:var(--s1);display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.evt-title{font-size:12px;font-weight:600}
+.opt-lbl{font-size:9px;color:var(--t3);background:var(--s2);border-radius:6px;padding:1px 6px;font-weight:500}
+.evt-body{padding:11px 12px;border-top:1px solid var(--b0)}
+.cb-row{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--t1);cursor:pointer;margin-bottom:8px}
+.cb-row input{accent-color:var(--ink);width:13px;height:13px;flex-shrink:0}
+
+/* ── MONTH GRID ────────────────────────────────── */
+.freq-row{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.mg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.mb-btn{width:33px;height:26px;border-radius:4px;border:1px solid var(--b1);background:var(--s1);color:var(--t1);font-size:11px;font-weight:600;font-family:var(--f);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s}
+.mb-btn:hover{border-color:var(--ink);color:var(--ink)}
+.mb-btn.on{background:var(--ink-bg);color:var(--ink-t);border-color:var(--ink)}
+.mb-btn.dim{opacity:.3;cursor:not-allowed;pointer-events:none}
+.mhint{font-size:10px;margin-top:3px}
+.mhint.ok{color:var(--ok)}.mhint.err{color:var(--err)}.mhint.info{color:var(--t2)}
+
+/* ── HOLIDAY SETTINGS (inline in register) ─────── */
+.hol-box{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:10px 12px}
+.hol-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.hol-chip{padding:3px 9px;font-size:11px;font-weight:600;border-radius:12px;cursor:pointer;border:1px solid var(--b1);background:var(--s0);color:var(--t2);transition:all .15s}
+.hol-chip:hover{background:var(--s1)}
+.hol-chip.on{background:var(--ink-bg);color:var(--ink-t);border-color:transparent}
+
+/* ── RULE BUILDER ──────────────────────────────── */
+.rb-tabs{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}
+.rb-tab{padding:4px 12px;font-size:11px;font-weight:600;font-family:var(--f);border-radius:14px;cursor:pointer;border:1px solid var(--b1);background:var(--s1);color:var(--t2);transition:all .15s}
+.rb-tab:hover{background:var(--s2)}
+.rb-tab.on{background:var(--ink-bg);color:var(--ink-t);border-color:transparent}
+.freq-info{background:var(--ink-bg);border:1px solid var(--ink);border-radius:5px;padding:6px 11px;font-size:11px;color:var(--ink-t);margin-bottom:11px;display:flex;align-items:center;gap:6px}
+.rule-row{display:flex;align-items:stretch;border:1px solid var(--b1);border-radius:var(--r);margin-bottom:5px;overflow:hidden;background:var(--s0);transition:border-color .15s}
+.rule-row:focus-within{border-color:var(--ink)}
+.rl{width:165px;flex-shrink:0;padding:7px 10px;font-size:11px;font-weight:600;color:var(--t1);background:var(--s1);border-right:1px solid var(--b1);display:flex;align-items:center;line-height:1.3}
+.rc{flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:5px 8px;min-height:36px}
+.rsel{font-size:11px;font-family:var(--f);color:var(--t0);background:var(--s1);border:1px solid var(--b1);border-radius:4px;padding:3px 20px 3px 7px;outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0l3.5 4L7 0z' fill='%23999'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center;transition:border-color .15s}
+.rsel:focus{border-color:var(--ink)}
+.rnum{font-size:11px;font-family:var(--fm);color:var(--t0);background:var(--s1);border:1px solid var(--b1);border-radius:4px;padding:3px 5px;width:48px;text-align:center;outline:none}
+.rnum:focus{border-color:var(--ink)}
+.rword{font-size:11px;color:var(--t2);white-space:nowrap;user-select:none}
+.rpill{font-size:10px;font-weight:600;color:var(--ink-t);background:var(--ink-bg);border-radius:8px;padding:2px 7px;white-space:nowrap;margin-left:2px;flex-shrink:0}
+.rreset{width:32px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-left:1px solid var(--b1);background:var(--s1);cursor:pointer;color:var(--t3);font-size:13px;transition:background .15s,color .15s}
+.rreset:hover{background:var(--err-bg);color:var(--err-t)}
+.cond-box{flex-basis:100%;background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:9px 11px;margin-top:5px}
+.cond-hdr{font-size:10px;font-weight:700;color:var(--t1);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.cbadge{font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px}
+.cbadge-if{background:var(--warn-bg);color:var(--warn-t)}
+.cbadge-then{background:var(--ok-bg);color:var(--ok-t)}
+.cbadge-else{background:var(--err-bg);color:var(--err-t)}
+.cond-branch{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:5px}
+.rsumm{margin-top:12px;background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:10px 12px}
+.rsumm-t{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--t3);margin-bottom:8px}
+.rsumm-g{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+.rs-i{display:flex;flex-direction:column;gap:1px}
+.rs-l{font-size:10px;color:var(--t3)}.rs-v{font-size:11px;font-weight:600;color:var(--t0)}
+
+/* ── WORKFLOW ──────────────────────────────────── */
+.wf-tabs{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}
+.wf-tab{padding:4px 11px;font-size:11px;font-weight:600;border-radius:14px;cursor:pointer;border:1px solid var(--b1);background:var(--s1);color:var(--t2);transition:all .15s;font-family:var(--f)}
+.wf-tab:hover{background:var(--s2)}
+.wf-tab.on{background:var(--ink-bg);color:var(--ink-t);border-color:transparent}
+.wf-prog-txt{display:flex;justify-content:space-between;font-size:10px;color:var(--t2);margin-bottom:5px}
+.wf-bar{height:5px;background:var(--s2);border-radius:3px;overflow:hidden;margin-bottom:12px}
+.wf-fill{height:100%;background:var(--ok);border-radius:3px;transition:width .4s}
+.wf-steps{display:flex;flex-direction:column;gap:6px}
+.wf-step{display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);transition:background .15s}
+.wf-step.done{background:var(--ok-bg);border-color:var(--ok)}
+.wf-ico{width:21px;height:21px;border-radius:50%;border:1px solid var(--b1);background:var(--s0);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.wf-step.done .wf-ico{background:var(--ok);border-color:var(--ok);color:#fff}
+.wf-lbl{flex:1;font-size:12px;font-weight:500}
+.wf-date{font-size:10px;color:var(--t3);font-family:var(--fm)}
+.wf-acts{display:flex;gap:5px;flex-shrink:0}
+.wbtn{padding:4px 9px;font-size:11px;font-weight:600;border-radius:4px;cursor:pointer;border:none;transition:all .15s;font-family:var(--f)}
+.wbtn-done{background:var(--ok-bg);color:var(--ok-t)}.wbtn-done:hover{background:var(--ok);color:#fff}
+.wbtn-undo{background:var(--s2);color:var(--t2)}.wbtn-undo:hover{background:var(--err-bg);color:var(--err-t)}
+.wf-bulk{display:flex;gap:8px;margin-top:10px}
+
+/* ── ANALYSTS PANEL ────────────────────────────── */
+.analyst-card{border:1px solid var(--b1);border-radius:var(--r);padding:11px 13px;background:var(--s1);display:flex;align-items:center;gap:10px}
+.analyst-av{width:34px;height:34px;border-radius:50%;background:var(--ink-bg);color:var(--ink-t);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* ── CALENDAR GRID VIEW ────────────────────────── */
+.cal-outer{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden}
+.cal-hdr{padding:6px;text-align:center;font-size:10px;font-weight:700;color:var(--t2);background:var(--s1);border-bottom:1px solid var(--b1)}
+.cal-cell{min-height:75px;padding:5px 4px;border-right:1px solid var(--b0);border-bottom:1px solid var(--b0);background:var(--s0);vertical-align:top}
+.cal-cell:nth-child(7n){border-right:none}
+.cal-cell.empty{background:var(--s1)}
+.cal-cell.wknd{background:var(--s1)}
+.cal-cell.today{background:var(--ink-bg)}
+.cal-cell.hol{background:var(--err-bg)}
+.cal-dn{font-size:11px;font-weight:700;color:var(--t1);margin-bottom:2px}
+.cal-dn.today-n{color:var(--ink);font-size:12px}
+.cal-ev{font-size:9px;font-weight:600;padding:1px 4px;border-radius:3px;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.cal-ev:hover{filter:brightness(1.1)}
+.cal-list-item{display:flex;align-items:center;gap:9px;padding:7px 11px;margin-bottom:4px;background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);border-left:3px solid var(--ink);font-size:11px}
+
+/* ── HOLIDAY TABLE ─────────────────────────────── */
+.hol-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.hol-tbl th{padding:6px 8px;text-align:left;font-size:10px;font-weight:600;color:var(--t2);background:var(--s1);border-bottom:1px solid var(--b1)}
+.hol-tbl td{padding:5px 8px;border-bottom:1px solid var(--b0)}
+.hol-dot{display:inline-block;width:17px;height:17px;border-radius:50%;font-size:9px;line-height:17px;text-align:center}
+
+/* ── RBAC LIST ─────────────────────────────────── */
+.user-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--b1);border-radius:var(--r);cursor:pointer;transition:background .15s}
+.user-row:hover{background:var(--s1)}
+.user-row.on{background:var(--ink-bg);border-color:var(--ink)}
+
+/* ── REPORT ────────────────────────────────────── */
+.rep-shell{display:grid;grid-template-columns:220px 1fr;border:1px solid var(--b1);border-radius:var(--rl);overflow:hidden;box-shadow:var(--sh-md);min-height:500px}
+.rep-sb{background:var(--s1);border-right:1px solid var(--b1);padding:16px;display:flex;flex-direction:column;gap:5px}
+.rep-type{padding:8px 10px;border-radius:var(--r);cursor:pointer;font-size:12px;font-weight:500;color:var(--t1);transition:background .15s;border:1px solid transparent}
+.rep-type:hover{background:var(--s2)}
+.rep-type.on{background:var(--s0);border-color:var(--b1);font-weight:600;box-shadow:var(--sh)}
+.rep-main{padding:18px;background:var(--s0)}
+.rep-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.rep-tbl th{background:var(--s1);padding:7px 10px;text-align:left;font-size:10px;font-weight:600;color:var(--t2);border-bottom:1px solid var(--b1)}
+.rep-tbl td{padding:7px 10px;border-bottom:1px solid var(--b0)}
+
+/* ── TOAST ─────────────────────────────────────── */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--t0);color:var(--bg);border-radius:var(--r);padding:10px 15px;font-size:12px;font-weight:500;box-shadow:var(--sh-md);z-index:999;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+
+/* ── RESPONSIVE ────────────────────────────────── */
+@media(max-width:900px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .cag,.cct,.can{display:none}
+  .cn{width:38%}.cc{width:18%}.cev{width:30%}.cac{width:14%}
+  .fgrid{grid-template-columns:1fr}
+  .fg.full{grid-column:1}
+  .rsumm-g{grid-template-columns:1fr}
+  .rep-shell{grid-template-columns:1fr}
+  .rep-sb{border-right:none;border-bottom:1px solid var(--b1)}
+  .cal-outer{grid-template-columns:repeat(7,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="tb">
+  <div class="logo">ind<b>xx</b></div>
+  <nav class="nav">
+    <button class="ntab on" onclick="showView('v-list',this)">Index list</button>
+    <button class="ntab" onclick="showView('v-reg',this)">Register index</button>
+    <button class="ntab" onclick="showView('v-cal',this);renderCalView()">Calendar view</button>
+    <button class="ntab" onclick="showView('v-report',this);genReport()">Reports</button>
+    <button class="ntab" onclick="openHolidayModal()">🗓 Holidays</button>
+  </nav>
+  <div class="tb-right">
+    <div class="toggle-wrap">
+      <span class="toggle-lbl" id="theme-lbl">Light</span>
+      <div class="tog" onclick="toggleTheme()"></div>
+    </div>
+    <div class="user-btn" onclick="openOv('ov-rbac');renderRBAC()">
+      <div class="av" id="nav-av">RS</div>
+      <span style="font-size:12px;font-weight:500" id="nav-nm">Rahul</span>
+      <span class="role-badge role-Admin" id="nav-role">Admin</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ VIEW: INDEX LIST ══════════ -->
+<div class="view on" id="v-list">
+  <div class="ph">
+    <div class="ph-left"><h1>Index list</h1><p id="list-sub">453 indices · 16 shown</p></div>
+    <div class="ph-right">
+      <button class="btn btn-primary" id="reg-btn" onclick="showView('v-reg',document.querySelectorAll('.ntab')[1])">+ Register index</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="card stat"><div class="stat-l">Total indices</div><div class="stat-v" style="color:var(--t0)">453</div><div class="stat-d" style="color:var(--ok)">↑ 3 this month</div></div>
+    <div class="card stat"><div class="stat-l">Reconstitutions</div><div class="stat-v" style="color:var(--purple)">18</div><div class="stat-d" style="color:var(--warn)">4 due in 30d</div></div>
+    <div class="card stat"><div class="stat-l">Rebalances</div><div class="stat-v" style="color:var(--teal)">31</div><div class="stat-d" style="color:var(--t2)">Next: Jun 27</div></div>
+    <div class="card stat"><div class="stat-l">Reviews pending</div><div class="stat-v" style="color:var(--err)">7</div><div class="stat-d" style="color:var(--err)">2 overdue</div></div>
+  </div>
+
+  <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--t2);margin-bottom:7px">Upcoming events</div>
+  <div class="strip" id="strip"></div>
+
+  <div class="srow">
+    <div class="si-wrap"><span>⌕</span><input class="si" id="search" placeholder="Search name, client, ISIN, agent…" oninput="filterTable()"></div>
+    <div class="chips" id="filter-chips">
+      <div class="chip on" onclick="setFilter('All',this)">All</div>
+      <div class="chip" onclick="setFilter('Reconstitution',this)">Reconstitution</div>
+      <div class="chip" onclick="setFilter('Rebalance',this)">Rebalance</div>
+      <div class="chip" onclick="setFilter('Review',this)">Review</div>
+      <div class="chip" onclick="setFilter('Annual',this)">Annual</div>
+      <div class="chip" onclick="setFilter('Quarterly',this)">Quarterly</div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th class="cn">Index name</th>
+        <th class="cc">Client</th>
+        <th class="cag">Agent</th>
+        <th class="cct">Type</th>
+        <th class="cev">Events &amp; workflow</th>
+        <th class="can">Analysts</th>
+        <th class="cac">Actions</th>
+      </tr></thead>
+      <tbody id="idx-tbody"></tbody>
+    </table>
+    <div class="pg"><span id="pg-info">Showing 1–16</span>
+      <div class="pg-btns">
+        <div class="pg-b">‹</div><div class="pg-b on">1</div><div class="pg-b">2</div><div class="pg-b">…</div><div class="pg-b">23</div><div class="pg-b">›</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ VIEW: REGISTER ══════════ -->
+<div class="view" id="v-reg">
+  <div class="ph">
+    <div class="ph-left"><h1>Register new index</h1><p>Configure schedule, date rules and special provisions</p></div>
+    <div class="ph-right"><button class="btn" onclick="showView('v-list',document.querySelectorAll('.ntab')[0])">← Back</button></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+    <!-- LEFT: schedule config -->
+    <div>
+      <!-- CONTRACT TYPE -->
+      <div class="fsec">Index type</div>
+      <div class="ct-cards">
+        <div class="ct-card on" data-ct="Black Label" onclick="selectCT('Black Label',this)">
+          <div class="ct-icon">⬛</div><div class="ct-name">Black Label</div><div class="ct-desc">Standard date fields</div>
+        </div>
+        <div class="ct-card" data-ct="White Label" onclick="selectCT('White Label',this)">
+          <div class="ct-icon">⬜</div><div class="ct-name">White Label</div><div class="ct-desc">+ Universe receiving date</div>
+        </div>
+        <div class="ct-card" data-ct="Calculation" onclick="selectCT('Calculation',this)">
+          <div class="ct-icon">🔢</div><div class="ct-name">Calculation</div><div class="ct-desc">Calculation agent managed</div>
+        </div>
+      </div>
+
+      <div class="fsec">Index identity</div>
+      <div class="fg" style="margin-bottom:12px">
+        <label class="flbl">Index name <span class="req">*</span></label>
+        <input class="finp" id="reg-name" placeholder="e.g. INDXX Blockchain Ecosystem Index">
+      </div>
+
+      <!-- HOLIDAY SETTINGS (per-index) -->
+      <div class="fsec">Holiday calendar settings</div>
+      <div class="hol-box">
+        <label class="cb-row" style="margin-bottom:6px">
+          <input type="checkbox" id="reg-hol-on" onchange="toggleRegHol(this.checked)"> Apply holidays in date calculation
+        </label>
+        <div id="reg-hol-opts" style="display:none">
+          <div style="font-size:11px;color:var(--t1);margin-bottom:5px;font-weight:600">Regions to apply:</div>
+          <div class="hol-chips" id="reg-hol-chips">
+            <div class="hol-chip on" data-r="US" onclick="toggleHolChip(this)">US</div>
+            <div class="hol-chip" data-r="China" onclick="toggleHolChip(this)">China</div>
+            <div class="hol-chip" data-r="Japan" onclick="toggleHolChip(this)">Japan</div>
+            <div class="hol-chip" data-r="Korea" onclick="toggleHolChip(this)">Korea</div>
+            <div class="hol-chip" data-r="Israel" onclick="toggleHolChip(this)">Israel</div>
+            <div class="hol-chip" data-r="India" onclick="toggleHolChip(this)">India</div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
+            <label class="cb-row" style="margin-bottom:0"><input type="radio" name="hol-shift" value="backward" checked> Shift backward (prev biz day)</label>
+            <label class="cb-row" style="margin-bottom:0"><input type="radio" name="hol-shift" value="forward"> Shift forward (next biz day)</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="fsec">Event schedule</div>
+
+      <!-- RECONSTITUTION -->
+      <div class="evt-blk on" id="blk-reconst">
+        <div class="evt-hdr">
+          <label class="cb-row" style="margin-bottom:0"><input type="checkbox" checked onchange="toggleBlk('reconst',this.checked)"><span class="evt-title">Reconstitution</span></label>
+        </div>
+        <div class="evt-body" id="body-reconst">
+          <div class="freq-row">
+            <div class="fg" style="flex:0 0 150px">
+              <label class="flbl">Frequency <span class="req">*</span></label>
+              <select class="fsel" id="freq-reconst" onchange="onFreqChange('reconst',this.value)">
+                <option value="">— select —</option>
+                <option>Annual</option><option>Semi-Annual</option><option>Quarterly</option><option>Monthly</option>
+              </select>
+            </div>
+            <div class="fg" style="flex:1" id="mwrap-reconst" style="display:none">
+              <label class="flbl" id="mlbl-reconst">Active months</label>
+              <div class="mg" id="mgrid-reconst"></div>
+              <div class="mhint info" id="mhint-reconst"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REBALANCE -->
+      <div class="evt-blk" id="blk-rebal">
+        <div class="evt-hdr">
+          <label class="cb-row" style="margin-bottom:0"><input type="checkbox" checked onchange="toggleBlk('rebal',this.checked)"><span class="evt-title">Rebalance</span></label>
+        </div>
+        <div class="evt-body" id="body-rebal">
+          <label class="cb-row"><input type="checkbox" id="rebal-same" checked onchange="onRebalSame(this.checked)"> Same schedule as Reconstitution</label>
+          <div id="rebal-custom" style="display:none">
+            <div class="freq-row">
+              <div class="fg" style="flex:0 0 150px">
+                <label class="flbl">Frequency <span class="req">*</span></label>
+                <select class="fsel" id="freq-rebal" onchange="onFreqChange('rebal',this.value)">
+                  <option value="">— select —</option>
+                  <option>Annual</option><option>Semi-Annual</option><option>Quarterly</option><option>Monthly</option>
+                </select>
+              </div>
+              <div class="fg" style="flex:1" id="mwrap-rebal">
+                <label class="flbl" id="mlbl-rebal">Active months</label>
+                <div class="mg" id="mgrid-rebal"></div>
+                <div class="mhint info" id="mhint-rebal"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IPO REVIEW -->
+      <div class="evt-blk" id="blk-ipo">
+        <div class="evt-hdr">
+          <label class="cb-row" style="margin-bottom:0"><input type="checkbox" onchange="toggleBlk('ipo',this.checked)"><span class="evt-title">IPO Review</span><span class="opt-lbl">Companies removed at close of last biz day of quarter</span></label>
+        </div>
+        <div class="evt-body" id="body-ipo" style="display:none">
+          <label class="cb-row"><input type="checkbox" onchange="onSameReconst('ipo',this.checked)"> Same schedule as Reconstitution</label>
+          <div id="ipo-custom">
+            <div class="freq-row">
+              <div class="fg" style="flex:0 0 150px"><label class="flbl">Frequency <span class="req">*</span></label><select class="fsel" id="freq-ipo" onchange="onFreqChange('ipo',this.value)"><option value="">— select —</option><option>Annual</option><option>Semi-Annual</option><option>Quarterly</option><option>Monthly</option></select></div>
+              <div class="fg" style="flex:1" id="mwrap-ipo"><label class="flbl" id="mlbl-ipo">Active months</label><div class="mg" id="mgrid-ipo"></div><div class="mhint info" id="mhint-ipo"></div></div>
+            </div>
+          </div>
+          <div class="fhint">Client communication: 5 trading days prior to effective date</div>
+        </div>
+      </div>
+
+      <!-- CG REVIEW -->
+      <div class="evt-blk" id="blk-cg">
+        <div class="evt-hdr">
+          <label class="cb-row" style="margin-bottom:0"><input type="checkbox" onchange="toggleBlk('cg',this.checked)"><span class="evt-title">CG Review <span style="font-weight:400;font-size:10px;color:var(--t2)">(Corporate Governance)</span></span></label>
+        </div>
+        <div class="evt-body" id="body-cg" style="display:none">
+          <label class="cb-row"><input type="checkbox" onchange="onSameReconst('cg',this.checked)"> Same schedule as Reconstitution</label>
+          <div id="cg-custom"><div class="freq-row"><div class="fg" style="flex:0 0 150px"><label class="flbl">Frequency <span class="req">*</span></label><select class="fsel" id="freq-cg" onchange="onFreqChange('cg',this.value)"><option value="">— select —</option><option>Annual</option><option>Semi-Annual</option><option>Quarterly</option><option>Monthly</option></select></div><div class="fg" style="flex:1" id="mwrap-cg"><label class="flbl" id="mlbl-cg">Active months</label><div class="mg" id="mgrid-cg"></div><div class="mhint info" id="mhint-cg"></div></div></div></div>
+          <div class="fhint">Client communication: 5 trading days prior to effective date</div>
+        </div>
+      </div>
+
+      <!-- CA REVIEW -->
+      <div class="evt-blk" id="blk-ca">
+        <div class="evt-hdr">
+          <label class="cb-row" style="margin-bottom:0"><input type="checkbox" onchange="toggleBlk('ca',this.checked)"><span class="evt-title">CA Review <span style="font-weight:400;font-size:10px;color:var(--t2)">(Corporate Action)</span></span></label>
+        </div>
+        <div class="evt-body" id="body-ca" style="display:none">
+          <label class="cb-row"><input type="checkbox" onchange="onSameReconst('ca',this.checked)"> Same schedule as Reconstitution</label>
+          <div id="ca-custom"><div class="freq-row"><div class="fg" style="flex:0 0 150px"><label class="flbl">Frequency <span class="req">*</span></label><select class="fsel" id="freq-ca" onchange="onFreqChange('ca',this.value)"><option value="">— select —</option><option>Annual</option><option>Semi-Annual</option><option>Quarterly</option><option>Monthly</option></select></div><div class="fg" style="flex:1" id="mwrap-ca"><label class="flbl" id="mlbl-ca">Active months</label><div class="mg" id="mgrid-ca"></div><div class="mhint info" id="mhint-ca"></div></div></div></div>
+        </div>
+      </div>
+
+      <!-- CE REVIEW -->
+      <div class="evt-blk" id="blk-ce">
+        <div class="evt-hdr">
+          <label class="cb-row" style="margin-bottom:0"><input type="checkbox" onchange="toggleBlk('ce',this.checked)"><span class="evt-title">CE Review <span style="font-weight:400;font-size:10px;color:var(--t2)">(Corporate Event)</span></span></label>
+        </div>
+        <div class="evt-body" id="body-ce" style="display:none">
+          <label class="cb-row"><input type="checkbox" onchange="onSameReconst('ce',this.checked)"> Same schedule as Reconstitution</label>
+          <div id="ce-custom"><div class="freq-row"><div class="fg" style="flex:0 0 150px"><label class="flbl">Frequency <span class="req">*</span></label><select class="fsel" id="freq-ce" onchange="onFreqChange('ce',this.value)"><option value="">— select —</option><option>Annual</option><option>Semi-Annual</option><option>Quarterly</option><option>Monthly</option></select></div><div class="fg" style="flex:1" id="mwrap-ce"><label class="flbl" id="mlbl-ce">Active months</label><div class="mg" id="mgrid-ce"></div><div class="mhint info" id="mhint-ce"></div></div></div></div>
+        </div>
+      </div>
+
+      <!-- FAST ENTRY -->
+      <div class="evt-blk" id="blk-fast">
+        <div class="evt-hdr">
+          <label class="cb-row" style="margin-bottom:0"><input type="checkbox" onchange="toggleBlk('fast',this.checked)"><span class="evt-title">Fast Entry</span><span class="opt-lbl">optional</span></label>
+        </div>
+        <div class="evt-body" id="body-fast" style="display:none">
+          <div class="fhint" style="margin-bottom:9px"><strong>Fixed rule:</strong> If constituent count drops below threshold → replacement added, client comm &amp; effective all same day (T+0)</div>
+          <div class="fgrid">
+            <div class="fg"><label class="flbl">Min. constituent threshold <span class="req">*</span></label><input class="finp" type="number" min="1" max="100" value="10"></div>
+            <div class="fg"><label class="flbl">Selection source</label><select class="fsel"><option>Eligible list from last reconstitution</option><option>Replacement pool / pre-approved list</option></select></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SPECIAL REBALANCE -->
+      <div class="evt-blk" id="blk-spec">
+        <div class="evt-hdr">
+          <label class="cb-row" style="margin-bottom:0"><input type="checkbox" onchange="toggleBlk('spec',this.checked)"><span class="evt-title">Special Rebalance</span><span class="opt-lbl">optional</span></label>
+        </div>
+        <div class="evt-body" id="body-spec" style="display:none">
+          <div class="fhint" style="margin-bottom:9px"><strong>Fixed rule:</strong> Weight breach at T → data as of close of T → Weight freeze: T · Announcement &amp; client comm: T+1 · Effective: T+2</div>
+          <div class="fgrid">
+            <div class="fg"><label class="flbl">Weight cap trigger (%)</label><input class="finp" type="number" value="24" step=".5"></div>
+            <div class="fg"><label class="flbl">Target weight after cap (%)</label><input class="finp" type="number" value="20" step=".5"></div>
+            <div class="fg"><label class="flbl">Others' shares</label><select class="fsel"><option>Keep unchanged</option><option>Pro-rata adjustment</option></select></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--b0)">
+        <button class="btn" onclick="showView('v-list',document.querySelectorAll('.ntab')[0])">Cancel</button>
+        <button class="btn btn-primary" onclick="saveIndex()">Save &amp; register →</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: date rule builder -->
+    <div>
+      <div class="fsec" style="margin-top:0">Date rule builder</div>
+      <div style="font-size:11px;color:var(--t2);margin-bottom:10px">Rules are configured per event type. Switch tabs to configure each event's date calculation rules.</div>
+      <div class="rb-tabs" id="rb-tabs"></div>
+      <div id="rb-body"><div style="color:var(--t3);font-size:12px;padding:20px 0;text-align:center">Enable at least one event type to configure date rules.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ VIEW: CALENDAR ══════════ -->
+<div class="view" id="v-cal">
+  <div class="ph">
+    <div class="ph-left"><h1>Calendar view</h1><p>All events across all indices — month grid</p></div>
+    <div class="ph-right">
+      <button class="btn btn-sm" onclick="calNav(-1)">‹ Prev</button>
+      <span style="font-size:13px;font-weight:700;font-family:var(--fm);padding:0 10px" id="cal-month-lbl"></span>
+      <button class="btn btn-sm" onclick="calNav(1)">Next ›</button>
+    </div>
+  </div>
+  <div class="chips" id="cal-filter-chips" style="margin-bottom:12px">
+    <div class="chip on" onclick="setCalFilter('all',this)">All</div>
+    <div class="chip" onclick="setCalFilter('selection',this)">Selection</div>
+    <div class="chip" onclick="setCalFilter('weightfreeze',this)">Wt. Freeze</div>
+    <div class="chip" onclick="setCalFilter('pubannounce',this)">Announcement</div>
+    <div class="chip" onclick="setCalFilter('clientcomm',this)">Client Comm.</div>
+    <div class="chip" onclick="setCalFilter('effective',this)">Effective</div>
+  </div>
+  <div id="cal-grid-wrap"></div>
+  <div id="cal-list" style="margin-top:14px"></div>
+</div>
+
+<!-- ══════════ VIEW: REPORTS ══════════ -->
+<div class="view" id="v-report">
+  <div class="ph"><div class="ph-left"><h1>Report generation</h1><p>Generate and download calendar reports</p></div></div>
+  <div class="rep-shell">
+    <div class="rep-sb">
+      <div style="font-size:11px;font-weight:700;color:var(--t2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Report type</div>
+      <div class="rep-type on" onclick="selectReport('full',this)">Full review calendar</div>
+      <div class="rep-type" onclick="selectReport('effective',this)">Effective dates only</div>
+      <div class="rep-type" onclick="selectReport('selection',this)">Selection dates</div>
+      <div class="rep-type" onclick="selectReport('clientcomm',this)">Client communications</div>
+      <div class="rep-type" onclick="selectReport('ops',this)">Operations checklist</div>
+      <div class="rep-type" onclick="selectReport('special',this)">Special events log</div>
+      <div style="margin-top:16px;border-top:1px solid var(--b0);padding-top:14px">
+        <div class="fg" style="margin-bottom:8px"><label class="flbl">Index filter</label><select class="fsel" id="rep-idx"><option value="all">All indices</option></select></div>
+        <div class="fg"><label class="flbl">Event type</label><select class="fsel" id="rep-evt"><option value="all">All events</option><option value="reconst">Reconstitution</option><option value="rebal">Rebalance</option></select></div>
+      </div>
+    </div>
+    <div class="rep-main">
+      <div style="display:flex;gap:9px;align-items:flex-end;margin-bottom:14px;flex-wrap:wrap">
+        <div class="fg"><label class="flbl">From</label><input type="date" class="finp" id="rep-from" value="2025-01-01" style="width:140px"></div>
+        <div class="fg"><label class="flbl">To</label><input type="date" class="finp" id="rep-to" value="2025-12-31" style="width:140px"></div>
+        <button class="btn" onclick="genReport()">Generate preview</button>
+      </div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:3px" id="rep-title">Full review calendar</div>
+      <div style="font-size:11px;color:var(--t2);margin-bottom:12px" id="rep-meta"></div>
+      <div style="overflow-x:auto"><table class="rep-tbl" id="rep-table"><thead></thead><tbody></tbody></table></div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn btn-primary" onclick="dlCSV()">⬇ Download CSV</button>
+        <button class="btn" onclick="toast('PDF export — connect to backend')">⬇ PDF</button>
+        <button class="btn" onclick="toast('Excel export — connect to backend')">⬇ Excel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MODALS ══════════ -->
+
+<!-- EDIT MODAL -->
+<div class="ov" id="ov-edit">
+  <div class="modal mw-lg">
+    <div class="mh">
+      <div><div class="mh-t" id="edit-title">Index details</div><div class="mh-s" id="edit-sub"></div></div>
+      <button class="mclose" onclick="closeOv('ov-edit')">✕</button>
+    </div>
+    <div class="mb">
+      <div class="mtabs">
+        <button class="mtab on" onclick="switchMTab('edit','details',this)">Details</button>
+        <button class="mtab" onclick="switchMTab('edit','workflow',this)">Workflow</button>
+        <button class="mtab" onclick="switchMTab('edit','analysts',this)">Analysts</button>
+        <button class="mtab" onclick="switchMTab('edit','calendar',this)">Calendar</button>
+      </div>
+      <!-- DETAILS -->
+      <div class="mpanel on" id="edit-details">
+        <div class="fgrid">
+          <div class="fg full"><label class="flbl">Index name <span class="req">*</span></label><input class="finp" id="edit-name"></div>
+          <div class="fg"><label class="flbl">Client</label><input class="finp" id="edit-client"></div>
+          <div class="fg"><label class="flbl">Agent</label><input class="finp" id="edit-agent"></div>
+          <div class="fg"><label class="flbl">Reconstitution</label><select class="fsel" id="edit-reconst"><option value="">None</option><option>Monthly</option><option>Quarterly</option><option>Semi-Annual</option><option>Annual</option></select></div>
+          <div class="fg"><label class="flbl">Rebalance</label><select class="fsel" id="edit-rebal"><option value="">None</option><option>Monthly</option><option>Quarterly</option><option>Semi-Annual</option><option>Annual</option></select></div>
+          <div class="fg"><label class="flbl">Review</label><select class="fsel" id="edit-review"><option value="">None</option><option>Monthly</option><option>Quarterly</option><option>Semi-Annual</option><option>Annual</option></select></div>
+          <div class="fg"><label class="flbl">Contract type</label><select class="fsel" id="edit-ct"><option>Black Label</option><option>White Label</option><option>Calculation</option></select></div>
+        </div>
+      </div>
+      <!-- WORKFLOW -->
+      <div class="mpanel" id="edit-workflow"><div id="wf-content"></div></div>
+      <!-- ANALYSTS -->
+      <div class="mpanel" id="edit-analysts"><div id="an-content"></div></div>
+      <!-- CALENDAR -->
+      <div class="mpanel" id="edit-calendar"><div id="ec-content"></div></div>
+    </div>
+    <div class="mf">
+      <button class="btn" onclick="closeOv('ov-edit')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK CALENDAR VIEW MODAL (from table) -->
+<div class="ov" id="ov-cal">
+  <div class="modal mw-lg">
+    <div class="mh">
+      <div><div class="mh-t" id="qcal-title">Review calendar</div><div class="mh-s">Computed dates · Q3 2025</div></div>
+      <button class="mclose" onclick="closeOv('ov-cal')">✕</button>
+    </div>
+    <div class="mb">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+        <button class="btn btn-sm" onclick="chgQ(-1)">‹</button>
+        <span style="font-weight:700;font-family:var(--fm)" id="qcal-q">Q3 2025</span>
+        <button class="btn btn-sm" onclick="chgQ(1)">›</button>
+        <div class="rb-tabs" id="qcal-tabs" style="margin-left:8px;margin-bottom:0"></div>
+      </div>
+      <div id="qcal-grid"></div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeOv('ov-cal')">Close</button><button class="btn btn-primary" onclick="dlCSV()">⬇ CSV</button></div>
+  </div>
+</div>
+
+<!-- RBAC MODAL -->
+<div class="ov" id="ov-rbac">
+  <div class="modal mw-md">
+    <div class="mh"><div><div class="mh-t">User &amp; Role Management</div><div class="mh-s">Switch active user · permissions matrix</div></div><button class="mclose" onclick="closeOv('ov-rbac')">✕</button></div>
+    <div class="mb">
+      <div class="fsec" style="margin-top:0">Switch user (demo)</div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px" id="rbac-users"></div>
+      <div class="fsec">Permissions</div>
+      <table style="width:100%;border-collapse:collapse;font-size:11px">
+        <thead><tr><th style="text-align:left;padding:6px 8px;background:var(--s1);border-bottom:1px solid var(--b1);font-size:10px;color:var(--t2)">Role</th><th style="padding:6px 8px;background:var(--s1);border-bottom:1px solid var(--b1);font-size:10px;color:var(--t2)">Edit</th><th style="padding:6px 8px;background:var(--s1);border-bottom:1px solid var(--b1);font-size:10px;color:var(--t2)">Delete</th><th style="padding:6px 8px;background:var(--s1);border-bottom:1px solid var(--b1);font-size:10px;color:var(--t2)">Assign</th><th style="padding:6px 8px;background:var(--s1);border-bottom:1px solid var(--b1);font-size:10px;color:var(--t2)">Register</th></tr></thead>
+        <tbody id="rbac-matrix"></tbody>
+      </table>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeOv('ov-rbac')">Close</button></div>
+  </div>
+</div>
+
+<!-- HOLIDAY MODAL -->
+<div class="ov" id="ov-holidays">
+  <div class="modal mw-xl">
+    <div class="mh"><div><div class="mh-t">Holiday Calendar 2025</div><div class="mh-s">Public holidays by region — reference view</div></div><button class="mclose" onclick="closeOv('ov-holidays')">✕</button></div>
+    <div class="mb">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px" id="hol-region-filter">
+        <div class="chip on" onclick="setHolFilter('All',this)">All regions</div>
+        <div class="chip" onclick="setHolFilter('US',this)">US</div>
+        <div class="chip" onclick="setHolFilter('China',this)">China</div>
+        <div class="chip" onclick="setHolFilter('Japan',this)">Japan</div>
+        <div class="chip" onclick="setHolFilter('Korea',this)">Korea</div>
+        <div class="chip" onclick="setHolFilter('Israel',this)">Israel</div>
+        <div class="chip" onclick="setHolFilter('India',this)">India</div>
+      </div>
+      <div style="overflow:auto;max-height:420px;border:1px solid var(--b1);border-radius:var(--r)" id="hol-table-wrap"></div>
+      <div style="margin-top:8px;font-size:10px;color:var(--t3)">🔴 Weekend · Holiday settings per-index are configured in Register Index flow</div>
+    </div>
+    <div class="mf"><button class="btn" onclick="closeOv('ov-holidays')">Close</button></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ══════════════════════════════════════
+   DATA
+══════════════════════════════════════ */
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const FREQ_LIMITS={Annual:1,'Semi-Annual':2,Quarterly:4,Monthly:12};
+const WEEKDAYS=['Monday','Tuesday','Wednesday','Thursday','Friday'];
+const ALL_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+const USERS=[
+  {id:'admin1',name:'Rahul Sharma',role:'Admin',av:'RS',email:'rahul@indxx.com'},
+  {id:'mgr1',name:'Priya Mehta',role:'Manager',av:'PM',email:'priya@indxx.com'},
+  {id:'ana1',name:'Ananya Singh',role:'Analyst',av:'AS',email:'ana1@indxx.com'},
+  {id:'ana2',name:'Rohan Patel',role:'Analyst',av:'RP',email:'ana2@indxx.com'},
+  {id:'view1',name:'View Only',role:'Viewer',av:'VO',email:'view@indxx.com'},
+];
+const PERMS={Admin:{edit:1,del:1,assign:1,reg:1},Manager:{edit:1,del:0,assign:1,reg:1},Analyst:{edit:0,del:0,assign:0,reg:0},Viewer:{edit:0,del:0,assign:0,reg:0}};
+let CU=USERS[0];
+function can(p){return !!(PERMS[CU.role]&&PERMS[CU.role][p])}
+
+const ANALYSTS=USERS.filter(u=>u.role==='Analyst');
+let rrCtr=0;
+const ASSIGNMENTS={};
+function getAssign(isin){
+  if(!ASSIGNMENTS[isin]){
+    ASSIGNMENTS[isin]={a:ANALYSTS[rrCtr%ANALYSTS.length].id,b:ANALYSTS[(rrCtr+1)%ANALYSTS.length].id};
+    rrCtr+=2;
+  }
+  return ASSIGNMENTS[isin];
+}
+
+const HOL_REGIONS=['US','China','Japan','Korea','Israel','India'];
+const HOLIDAYS={
+  US:['2025-01-01','2025-01-20','2025-02-17','2025-05-26','2025-06-19','2025-07-04','2025-09-01','2025-11-27','2025-12-25'],
+  China:['2025-01-01','2025-01-28','2025-01-29','2025-01-30','2025-04-04','2025-05-01','2025-10-01','2025-10-02','2025-10-03'],
+  Japan:['2025-01-01','2025-01-13','2025-02-11','2025-03-20','2025-04-29','2025-05-03','2025-05-05','2025-07-21','2025-09-15','2025-11-03','2025-11-23'],
+  Korea:['2025-01-01','2025-01-28','2025-01-29','2025-03-01','2025-05-05','2025-06-06','2025-08-15','2025-10-03','2025-10-06','2025-10-07','2025-12-25'],
+  Israel:['2025-01-27','2025-04-13','2025-04-14','2025-04-20','2025-09-23','2025-09-24','2025-10-02','2025-10-12'],
+  India:['2025-01-26','2025-03-14','2025-03-31','2025-04-10','2025-04-14','2025-08-15','2025-10-02','2025-10-21','2025-11-05','2025-12-25'],
+};
+let holFilter='All';
+
+const WF_STEPS={
+  reconst:['selection','weightfreeze','qc','pubannounce','clientcomm','effective'],
+  rebal:  ['weightfreeze','qc','pubannounce','clientcomm','effective'],
+  ipo:    ['clientcomm','effective'],
+  cg:     ['clientcomm','effective'],
+  ca:     ['clientcomm','effective'],
+  ce:     ['clientcomm','effective'],
+};
+const WF_LABELS={selection:'Selection date',weightfreeze:'Weight freeze',qc:'Quality control',pubannounce:'Public announcement',clientcomm:'Client communication',effective:'Effective date'};
+const WF_DATES={selection:'Sep 12, 2025',weightfreeze:'Sep 22, 2025',qc:'Sep 23, 2025',pubannounce:'Sep 24, 2025',clientcomm:'Sep 25, 2025',effective:'Sep 26, 2025'};
+const WF_STATE={};
+function getWF(isin,evt,step){if(!WF_STATE[isin])WF_STATE[isin]={};if(!WF_STATE[isin][evt])WF_STATE[isin][evt]={};if(!WF_STATE[isin][evt][step])WF_STATE[isin][evt][step]='todo';return WF_STATE[isin][evt][step];}
+function setWF(isin,evt,step,v){if(!WF_STATE[isin])WF_STATE[isin]={};if(!WF_STATE[isin][evt])WF_STATE[isin][evt]={};WF_STATE[isin][evt][step]=v;filterTable();if(document.getElementById('ov-edit').classList.contains('on'))renderWF(isin);}
+function wfProg(isin,evt){const steps=WF_STEPS[evt]||[];const done=steps.filter(s=>getWF(isin,evt,s)==='done').length;return{done,total:steps.length};}
+function wfBadge(isin,evts){let td=0,tt=0;evts.forEach(e=>{const p=wfProg(isin,e);td+=p.done;tt+=p.total;});if(!tt)return'';if(td===0)return'<span class="wf-chip wf-todo">○ To do</span>';if(td===tt)return'<span class="wf-chip wf-done">✓ Done</span>';return`<span class="wf-chip wf-part">◑ ${td}/${tt}</span>`;}
+
+const INDICES=[
+  {name:'INDXX Blockchain Ecosystem Index',client:'Tachlit',agent:'Indxx',style:'Thematic',isin:'US0083401',reconst:'Quarterly',rebal:'Quarterly',review:null,ct:'Black Label'},
+  {name:'INDXX Global Financial Exchanges Index',client:'Tachlit',agent:'Indxx',style:'Thematic',isin:'US0083402',reconst:'Annual',rebal:'Quarterly',review:null,ct:'Black Label'},
+  {name:'INDXX Semiconductor Equipment Index',client:'Tachlit',agent:'Indxx',style:'Thematic',isin:'US0083403',reconst:'Semi-Annual',rebal:'Semi-Annual',review:null,ct:'Black Label'},
+  {name:'INDXX Nuclear Energy Industry Index',client:'Innovation Shares',agent:'Solactive',style:'Thematic',isin:'US0083404',reconst:'Semi-Annual',rebal:'Semi-Annual',review:null,ct:'White Label'},
+  {name:'INDXX Tourism and Leisure Index',client:'Tachlit',agent:'Indxx',style:'Thematic',isin:'US0083405',reconst:'Annual',rebal:'Quarterly',review:null,ct:'Black Label'},
+  {name:'INDXX US Food Technology Index',client:'Tachlit',agent:'Indxx',style:'Thematic',isin:'US0083406',reconst:'Annual',rebal:'Annual',review:null,ct:'Black Label'},
+  {name:'INDXX US eGaming & Virtual Reality Index',client:'Tachlit',agent:'Indxx',style:'Thematic',isin:'US0083408',reconst:'Annual',rebal:'Semi-Annual',review:null,ct:'Black Label'},
+  {name:'Indxx Top 10 US Renewable Energy Index',client:'Alps',agent:'Indxx',style:'Thematic',isin:'US0083410',reconst:'Semi-Annual',rebal:'Semi-Annual',review:null,ct:'White Label'},
+  {name:'Indxx US Dominant Leaders Index',client:'Alps',agent:'Indxx',style:'Factor',isin:'US0083411',reconst:'Annual',rebal:'Annual',review:null,ct:'Black Label'},
+  {name:'Indxx Europe Infrastructure Index',client:'First Trust',agent:'STOXX',style:'Thematic',isin:'US0083413',reconst:'Semi-Annual',rebal:'Semi-Annual',review:null,ct:'Calculation'},
+  {name:'Indxx Hedge Fund Technology 13F Index',client:'Migdal',agent:'Indxx',style:'Thematic',isin:'US0083414',reconst:'Quarterly',rebal:'Quarterly',review:null,ct:'Black Label'},
+  {name:'Indxx European Security Index',client:'Excellence',agent:'STOXX',style:'Thematic',isin:'US0083415',reconst:'Annual',rebal:null,review:null,ct:'Black Label'},
+  {name:'Indxx Israel Defense Index',client:'Migdal',agent:'Solactive',style:'Thematic',isin:'US0083416',reconst:'Annual',rebal:'Semi-Annual',review:'Quarterly',ct:'Black Label'},
+  {name:'Indxx Corporate Insider Trades Index',client:'Defiance',agent:'Indxx',style:'Thematic',isin:'US0083417',reconst:'Quarterly',rebal:'Quarterly',review:null,ct:'Black Label'},
+  {name:'Range Global Offshore Oil Services Index',client:'Range Holdings',agent:'STOXX',style:'Thematic',isin:'US0083418',reconst:'Semi-Annual',rebal:null,review:null,ct:'White Label'},
+  {name:'Range Global Coal Index',client:'Range Holdings',agent:'STOXX',style:'Thematic',isin:'US0083419',reconst:'Semi-Annual',rebal:null,review:null,ct:'Black Label'},
+];
+INDICES.forEach(x=>getAssign(x.isin));
+
+/* ══════════════════════════════════════
+   RULE TYPES — fully generalized
+══════════════════════════════════════ */
+const RT=[
+  {v:'nth_weekday',    lbl:'Nth weekday of month (from start)',
+   params:[{t:'w',tx:'the'},{t:'s',k:'nth',opts:['1st','2nd','3rd','4th']},{t:'s',k:'wd',opts:WEEKDAYS},{t:'w',tx:'of the month'}],
+   desc:s=>`${s.nth||'1st'} ${s.wd||'Friday'} of month`},
+  {v:'last_weekday',   lbl:'Last [weekday] of month',
+   params:[{t:'w',tx:'last'},{t:'s',k:'wd',opts:WEEKDAYS},{t:'w',tx:'of the month'}],
+   desc:s=>`Last ${s.wd||'Friday'} of month`},
+  {v:'nth_last_weekday',lbl:'Nth-last weekday of month (from end)',
+   params:[{t:'w',tx:'the'},{t:'s',k:'nthlast',opts:['2nd last','3rd last','4th last']},{t:'s',k:'wd',opts:WEEKDAYS},{t:'w',tx:'of the month'}],
+   desc:s=>`${s.nthlast||'2nd last'} ${s.wd||'Friday'} of month`},
+  {v:'nth_trading',    lbl:'Nth trading day of month',
+   params:[{t:'w',tx:'the'},{t:'n',k:'nth',mn:1,mx:25,def:1},{t:'w',tx:'th trading day of month'}],
+   desc:s=>`${s.nth||1}th trading day of month`},
+  {v:'last_trading',   lbl:'Last trading day of month',
+   params:[{t:'w',tx:'of the month'}],
+   desc:_=>'Last trading day of month'},
+  {v:'n_td_before',    lbl:'N trading days before…',
+   params:[{t:'n',k:'n',mn:1,mx:30,def:5},{t:'w',tx:'trading days before'},{t:'s',k:'ref',opts:['effective date','selection date','weight freeze date','public announcement date']}],
+   desc:s=>`T-${s.n||5} before ${s.ref||'effective date'}`},
+  {v:'n_cd_before',    lbl:'N calendar days before…',
+   params:[{t:'n',k:'n',mn:1,mx:30,def:10},{t:'w',tx:'calendar days before'},{t:'s',k:'ref',opts:['effective date','selection date','weight freeze date']}],
+   desc:s=>`${s.n||10} cal. days before ${s.ref||'effective date'}`},
+  {v:'near_wd_1m',     lbl:'Nearest weekday ≥ 1 month before…',
+   params:[{t:'w',tx:'nearest'},{t:'s',k:'wd',opts:WEEKDAYS},{t:'w',tx:'≥ 1 month before'},{t:'s',k:'ref',opts:['effective date','selection date']}],
+   desc:s=>`Nearest ${s.wd||'Friday'} ≥1m before ${s.ref||'effective date'}`},
+  {v:'near_wd_nm',     lbl:'Nearest weekday ≥ N months before…',
+   params:[{t:'w',tx:'nearest'},{t:'s',k:'wd',opts:WEEKDAYS},{t:'w',tx:'≥'},{t:'n',k:'months',mn:1,mx:6,def:2},{t:'w',tx:'months before'},{t:'s',k:'ref',opts:['effective date','selection date']}],
+   desc:s=>`Nearest ${s.wd||'Friday'} ≥${s.months||2}m before ${s.ref||'effective date'}`},
+  {v:'last_wd_specific',lbl:'Last [weekday] of specific month each year',
+   params:[{t:'w',tx:'last'},{t:'s',k:'wd',opts:WEEKDAYS},{t:'w',tx:'of'},{t:'s',k:'mon',opts:ALL_MONTHS},{t:'w',tx:'each year'}],
+   desc:s=>`Last ${s.wd||'Friday'} of ${s.mon||'October'} each year`},
+  {v:'last_td_specific',lbl:'Last trading day of specific month each year',
+   params:[{t:'w',tx:'last trading day of'},{t:'s',k:'mon',opts:ALL_MONTHS},{t:'w',tx:'each year'}],
+   desc:s=>`Last trading day of ${s.mon||'September'} each year`},
+  {v:'last_td_multi',  lbl:'Last trading day of multiple months each year',
+   params:[{t:'w',tx:'last trading day of'},{t:'mm',k:'mons'},{t:'w',tx:'each year'}],
+   desc:s=>`Last trading day of ${(s.mons&&s.mons.length)?s.mons.join(', '):'Jan, Apr, Jul'} each year`},
+  {v:'nth_last_wd_1m', lbl:'Nth-last weekday of month ≥ 1m before…',
+   params:[{t:'w',tx:'the'},{t:'s',k:'nthlast',opts:['2nd last','3rd last','4th last']},{t:'s',k:'wd',opts:WEEKDAYS},{t:'w',tx:'of month ≥1m before'},{t:'s',k:'ref',opts:['effective date','selection date']}],
+   desc:s=>`${s.nthlast||'2nd last'} ${s.wd||'Friday'} of month ≥1m before ${s.ref||'effective date'}`},
+  {v:'last_wd_1m',     lbl:'Last [weekday] of month ≥ 1m before…',
+   params:[{t:'w',tx:'last'},{t:'s',k:'wd',opts:WEEKDAYS},{t:'w',tx:'of month ≥1m before'},{t:'s',k:'ref',opts:['effective date','selection date']}],
+   desc:s=>`Last ${s.wd||'Friday'} of month ≥1m before ${s.ref||'effective date'}`},
+  {v:'last_td_1m',     lbl:'Last trading day ≥ 1m before…',
+   params:[{t:'w',tx:'last trading day ≥1m before'},{t:'s',k:'ref',opts:['effective date','selection date']}],
+   desc:s=>`Last trading day ≥1m before ${s.ref||'effective date'}`},
+  {v:'next_biz',       lbl:'Next working day after…',
+   params:[{t:'w',tx:'next working day after'},{t:'s',k:'anchor',opts:['selection date','weight freeze date','public announcement date','effective date']}],
+   desc:s=>`Next working day after ${s.anchor||'selection date'}`},
+  {v:'t_plus',         lbl:'T+N trading days after…',
+   params:[{t:'w',tx:'T+'},{t:'n',k:'n',mn:0,mx:10,def:2},{t:'w',tx:'trading days after'},{t:'s',k:'anchor',opts:['weight breach date','selection date','announcement date','effective date']}],
+   desc:s=>`T+${s.n||2} after ${s.anchor||'weight breach date'}`},
+  {v:'same_as',        lbl:'Same as…',
+   params:[{t:'s',k:'anchor',opts:['selection date','weight freeze date','public announcement date','effective date']}],
+   desc:s=>`Same as ${s.anchor||'effective date'}`},
+  {v:'last_biz_qtr',   lbl:'Last business day of quarter',
+   params:[],
+   desc:_=>'Last biz day of quarter'},
+  {v:'open_nth_biz',   lbl:'Open on Nth business day of month',
+   params:[{t:'w',tx:'open on the'},{t:'n',k:'nth',mn:1,mx:25,def:4},{t:'w',tx:'th business day of month'}],
+   desc:s=>`Open on ${s.nth||4}th biz day of month`},
+  {v:'portfolio_recv', lbl:'Portfolio / Universe receiving date (White Label)',
+   params:[{t:'n',k:'n',mn:1,mx:30,def:2},{t:'w',tx:'trading days before selection date'}],
+   desc:s=>`T-${s.n||2} before selection (universe receiving)`},
+  {v:'conditional',    lbl:'Conditional rule (IF / ELSE)',
+   params:[],
+   desc:s=>{const nt=RT&&RT.find(r=>r.v===s.then_v);const ne=RT&&RT.find(r=>r.v===s.else_v);return`IF ≤${s.cond_n||7} td remain to end of qtr → THEN: ${nt?nt.desc(s.then_s||{}):'(set THEN)'} | ELSE: ${ne?ne.desc(s.else_s||{}):'(set ELSE)'}`;},
+   isCond:true},
+];
+function getRt(v){return RT.find(r=>r.v===v)}
+
+// DATE FIELDS
+const DATE_FIELDS=[
+  {id:'portfolio_recv',lbl:'Portfolio/Universe receiving',req:false,wlOnly:true,rebalSkip:true},
+  {id:'effective',     lbl:'Effective date',              req:true, wlOnly:false,rebalSkip:false},
+  {id:'selection',     lbl:'Selection date',              req:true, wlOnly:false,rebalSkip:true},
+  {id:'weightfreeze',  lbl:'Weight freeze date',          req:true, wlOnly:false,rebalSkip:false},
+  {id:'prelim',        lbl:'Prelim. communication',       req:false,wlOnly:false,rebalSkip:false},
+  {id:'qc',            lbl:'Quality control date',        req:true, wlOnly:false,rebalSkip:false},
+  {id:'pubannounce',   lbl:'Public announcement',         req:true, wlOnly:false,rebalSkip:false},
+  {id:'clientcomm',    lbl:'Client communication',        req:true, wlOnly:false,rebalSkip:false},
+];
+function fieldsFor(evtId,ct){
+  const isRebal=(evtId==='rebal');
+  const isWL=(ct==='White Label');
+  return DATE_FIELDS.filter(f=>{
+    if(isRebal&&f.rebalSkip)return false;
+    if(f.wlOnly&&!isWL)return false;
+    return true;
+  });
+}
+
+// Rule states
+const RS={};
+function getRS(evtId){
+  if(!RS[evtId]){
+    RS[evtId]={};
+    DATE_FIELDS.forEach(f=>{RS[evtId][f.id]=defaultRS();});
+    RS[evtId].effective={...defaultRS(),v:'last_weekday',wd:'Friday'};
+    RS[evtId].selection={...defaultRS(),v:'near_wd_nm',wd:'Friday',months:2,ref:'effective date'};
+    RS[evtId].weightfreeze={...defaultRS(),v:'n_td_before',n:7,ref:'effective date'};
+    RS[evtId].prelim={...defaultRS(),v:'n_td_before',n:6,ref:'effective date'};
+    RS[evtId].qc={...defaultRS(),v:'n_td_before',n:5,ref:'effective date'};
+    RS[evtId].pubannounce={...defaultRS(),v:'n_td_before',n:4,ref:'effective date'};
+    RS[evtId].clientcomm={...defaultRS(),v:'n_td_before',n:2,ref:'effective date'};
+    RS[evtId].portfolio_recv={...defaultRS(),v:'portfolio_recv',n:2};
+  }
+  return RS[evtId];
+}
+function defaultRS(){return{v:'n_td_before',n:5,nth:'1st',nthlast:'2nd last',wd:'Friday',ref:'effective date',anchor:'selection date',mon:'September',mons:['January','April','July'],months:2,cond_n:7,then_v:'nth_last_weekday',then_s:{nthlast:'3rd last',wd:'Friday'},else_v:'last_weekday',else_s:{wd:'Friday'}};}
+function descRule(evtId,fid){const s=getRS(evtId)[fid];const rt=getRt(s.v);return rt?rt.desc(s):'—';}
+
+let currentCT='Black Label';
+let activeRbTab='reconst';
+const monthSel={};
+let activeFilter='All';
+let editingIsin=null;
+let calDate=new Date(2025,8,1);
+let calFilter='all';
+let activeWFEvt='reconst';
+let activeQCalEvt='reconst';
+let qCalQ=3,qCalY=2025;
+let currentReport='full';
+const QMDATA={1:['Jan','Feb','Mar'],2:['Apr','May','Jun'],3:['Jul','Aug','Sep'],4:['Oct','Nov','Dec']};
+const CAL_COLORS={selection:'#7C6FE0',weightfreeze:'#0B7260',qc:'#D97706',pubannounce:'#8A5200',clientcomm:'#1A5AA8',effective:'#1E6B12',prelim:'#9333EA',portfolio_recv:'#C84020'};
+
+/* ══════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════ */
+function showView(id,el){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('on'));
+  if(el)el.classList.add('on');
+}
+function toggleTheme(){
+  const d=document.documentElement;
+  const dark=d.getAttribute('data-theme')==='dark';
+  d.setAttribute('data-theme',dark?'light':'dark');
+  document.getElementById('theme-lbl').textContent=dark?'Light':'Dark';
+}
+
+/* ══════════════════════════════════════
+   OVERLAYS
+══════════════════════════════════════ */
+function openOv(id){document.getElementById(id).classList.add('on');document.body.style.overflow='hidden';}
+function closeOv(id){document.getElementById(id).classList.remove('on');document.body.style.overflow='';}
+document.querySelectorAll('.ov').forEach(o=>{o.addEventListener('click',function(e){if(e.target===this){this.classList.remove('on');document.body.style.overflow='';}});});
+
+/* ══════════════════════════════════════
+   MODAL TABS
+══════════════════════════════════════ */
+function switchMTab(modal,tab,el){
+  const prefix=`${modal}-`;
+  document.querySelectorAll(`[id^="${prefix}"]`).forEach(p=>{if(p.classList.contains('mpanel'))p.classList.remove('on');});
+  const panel=document.getElementById(prefix+tab);
+  if(panel)panel.classList.add('on');
+  const tabBar=el.closest('.mtabs');
+  if(tabBar)tabBar.querySelectorAll('.mtab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  if(tab==='workflow')renderWF(editingIsin);
+  if(tab==='analysts')renderAnalysts(editingIsin);
+  if(tab==='calendar')renderEditCal(editingIsin);
+}
+
+/* ══════════════════════════════════════
+   UPCOMING STRIP
+══════════════════════════════════════ */
+const UPE=[
+  {date:'02',month:'May 2025 · Fri',type:'Reconstitution',idx:'INDXX Blockchain Ecosystem Index',urg:'urg'},
+  {date:'09',month:'May 2025 · Fri',type:'Rebalance',idx:'INDXX Nuclear Energy Industry Index',urg:'soon'},
+  {date:'16',month:'May 2025 · Fri',type:'Reconstitution',idx:'INDXX Semiconductor Equipment Index',urg:'ok-ev'},
+  {date:'30',month:'May 2025 · Thu',type:'IPO Review',idx:'Indxx Israel Defense Index',urg:'ok-ev'},
+  {date:'27',month:'Jun 2025 · Fri',type:'Rebalance',idx:'INDXX Global Financial Exchanges Index',urg:'ok-ev'},
+  {date:'26',month:'Sep 2025 · Fri',type:'Reconstitution',idx:'INDXX Blockchain Ecosystem Index',urg:'ok-ev'},
+];
+const TC={Reconstitution:'var(--purple)',Rebalance:'var(--teal)','IPO Review':'var(--amber)','CG Review':'var(--amber)'};
+function renderStrip(){
+  document.getElementById('strip').innerHTML=UPE.map(e=>`
+    <div class="ev-card ${e.urg}" onclick="openEdit('${INDICES.find(x=>x.name===e.idx)?.isin||''}')">
+      <div class="ev-d">${e.date}</div><div class="ev-m">${e.month}</div>
+      <div class="ev-t" style="color:${TC[e.type]||'var(--ink)'}">${e.type}</div>
+      <div class="ev-i">${e.idx}</div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════
+   INDEX TABLE
+══════════════════════════════════════ */
+function getEvts(x){const ev=[];if(x.reconst)ev.push('reconst');if(x.rebal)ev.push('rebal');if(x.review)ev.push({name:'review',evt:'ipo'});return ev.map(e=>typeof e==='string'?e:e.evt);}
+function renderTable(data){
+  const tb=document.getElementById('idx-tbody');
+  if(!data.length){tb.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--t2)">No indices found</td></tr>`;return;}
+  tb.innerHTML=data.map(x=>{
+    const evts=[];
+    if(x.reconst)evts.push('reconst');
+    if(x.rebal)evts.push('rebal');
+    if(x.review)evts.push('review');
+    const asgn=getAssign(x.isin);
+    const aa=USERS.find(u=>u.id===asgn.a);
+    const ab=USERS.find(u=>u.id===asgn.b);
+    const ctCls={'Black Label':'ct-BL','White Label':'ct-WL','Calculation':'ct-CA'}[x.ct]||'ct-BL';
+    return`<tr onclick="openEdit('${x.isin}')">
+      <td class="cn"><div class="idx-n" title="${x.name}">${x.name}</div><div class="idx-s">${x.isin}</div></td>
+      <td class="cc" style="font-size:11px;color:var(--t1)">${x.client}</td>
+      <td class="cag"><span class="agent-badge">${x.agent}</span></td>
+      <td class="cct"><span class="ct-badge ${ctCls}">${x.ct}</span></td>
+      <td class="cev">
+        ${x.reconst?`<span class="tag tag-r">${x.reconst} reconst.</span> `:''}
+        ${x.rebal?`<span class="tag tag-b">${x.rebal} rebal.</span> `:''}
+        ${x.review?`<span class="tag tag-v">${x.review} review</span> `:''}
+        ${wfBadge(x.isin,evts)}
+      </td>
+      <td class="can" style="font-size:10px;color:var(--t2)">
+        ${aa?`<div style="font-weight:600">${aa.name.split(' ')[0]}</div>`:''}
+        ${ab&&ab.id!==aa?.id?`<div style="color:var(--t3)">${ab.name.split(' ')[0]}</div>`:''}
+      </td>
+      <td class="cac" onclick="event.stopPropagation()"><div class="acts">
+        <div class="ibt cal" title="Calendar" onclick="openQuickCal('${x.isin}')">📅</div>
+        ${can('edit')?`<div class="ibt edt" title="Edit" onclick="openEdit('${x.isin}')">✎</div>`:''}
+        ${can('del')?`<div class="ibt del" title="Delete" onclick="delIdx('${x.isin}')">✕</div>`:''}
+      </div></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('pg-info').textContent=`Showing 1–${data.length} of 453`;
+  document.getElementById('list-sub').textContent=`453 indices · ${data.length} shown`;
+}
+function filterTable(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const f=activeFilter;
+  const d=INDICES.filter(x=>{
+    const ms=!q||x.name.toLowerCase().includes(q)||x.client.toLowerCase().includes(q)||x.isin.toLowerCase().includes(q)||x.agent.toLowerCase().includes(q);
+    const mf=f==='All'||(f==='Reconstitution'&&x.reconst)||(f==='Rebalance'&&x.rebal)||(f==='Review'&&x.review)||(f==='Annual'&&(x.reconst==='Annual'||x.rebal==='Annual'))||(f==='Quarterly'&&(x.reconst==='Quarterly'||x.rebal==='Quarterly'));
+    return ms&&mf;
+  });
+  renderTable(d);
+}
+function setFilter(f,el){activeFilter=f;document.querySelectorAll('#filter-chips .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');filterTable();}
+
+/* ══════════════════════════════════════
+   REGISTRATION
+══════════════════════════════════════ */
+function selectCT(ct,el){
+  currentCT=ct;
+  document.querySelectorAll('.ct-card').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  if(activeRbTab)renderRbBody(activeRbTab);
+}
+function toggleRegHol(on){document.getElementById('reg-hol-opts').style.display=on?'':'none';}
+function toggleHolChip(el){el.classList.toggle('on');}
+function toggleBlk(id,on){
+  const body=document.getElementById('body-'+id);
+  const blk=document.getElementById('blk-'+id);
+  if(body)body.style.display=on?'':'none';
+  if(blk)blk.classList.toggle('on',on);
+  initRbTabs();
+}
+function onRebalSame(checked){document.getElementById('rebal-custom').style.display=checked?'none':'';}
+function onSameReconst(id,checked){const c=document.getElementById(id+'-custom');if(c)c.style.display=checked?'none':'';}
+function getActiveEvts(){return['reconst','rebal','ipo','cg','ca','ce'].filter(id=>{const cb=document.querySelector(`#blk-${id} input[type=checkbox]`);return cb&&cb.checked;});}
+function initRbTabs(){
+  const evts=getActiveEvts();
+  const row=document.getElementById('rb-tabs');
+  if(!row)return;
+  if(!evts.length){row.innerHTML='';document.getElementById('rb-body').innerHTML='<div style="color:var(--t3);font-size:12px;padding:20px 0;text-align:center">Enable at least one event type.</div>';return;}
+  if(!evts.includes(activeRbTab))activeRbTab=evts[0];
+  row.innerHTML=evts.map((id,i)=>`<div class="rb-tab${id===activeRbTab?' on':''}" onclick="switchRbTab('${id}',this)">${{reconst:'Reconstitution',rebal:'Rebalance',ipo:'IPO Review',cg:'CG Review',ca:'CA Review',ce:'CE Review'}[id]}</div>`).join('');
+  renderRbBody(activeRbTab);
+}
+function switchRbTab(id,el){activeRbTab=id;document.querySelectorAll('#rb-tabs .rb-tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');renderRbBody(id);}
+
+/* Month picker */
+function onFreqChange(id,freq){
+  const mw=document.getElementById('mwrap-'+id);
+  if(!mw)return;
+  if(!freq){mw.style.display='none';return;}
+  mw.style.display='';
+  monthSel[id]=new Set();
+  renderMG(id,freq);
+}
+function renderMG(id,freq){
+  const grid=document.getElementById('mgrid-'+id);
+  const hint=document.getElementById('mhint-'+id);
+  const lbl=document.getElementById('mlbl-'+id);
+  if(!grid)return;
+  if(freq==='Monthly'){grid.innerHTML=MONTHS.map(m=>`<div class="mb-btn on" style="pointer-events:none">${m}</div>`).join('');if(hint){hint.className='mhint info';hint.textContent='All 12 months implied.';}if(lbl)lbl.textContent='Active months (all)';return;}
+  const lim=FREQ_LIMITS[freq]||0;const sel=monthSel[id]||new Set();
+  if(lbl)lbl.textContent=`Pick exactly ${lim} month${lim>1?'s':''}`;
+  grid.innerHTML=MONTHS.map((m,i)=>{const isSel=sel.has(i);const isDim=!isSel&&sel.size>=lim;return`<div class="mb-btn${isSel?' on':''}${isDim?' dim':''}" onclick="toggleM('${id}','${freq}',${i},${lim})">${m}</div>`;}).join('');
+  updHint(id,freq);
+}
+function toggleM(id,freq,idx,lim){if(!monthSel[id])monthSel[id]=new Set();const s=monthSel[id];if(s.has(idx))s.delete(idx);else if(s.size<lim)s.add(idx);renderMG(id,freq);}
+function updHint(id,freq){const h=document.getElementById('mhint-'+id);if(!h)return;const lim=FREQ_LIMITS[freq]||0;const n=(monthSel[id]||new Set()).size;if(!n){h.className='mhint info';h.textContent=`Select ${lim} month${lim>1?'s':''}.`;}else if(n<lim){h.className='mhint err';h.textContent=`${n}/${lim} — need ${lim-n} more.`;}else{h.className='mhint ok';h.textContent=`✓ ${lim} month${lim>1?'s':''} confirmed.`;}}
+
+/* ══════════════════════════════════════
+   RULE BUILDER
+══════════════════════════════════════ */
+function renderRbBody(evtId){
+  const body=document.getElementById('rb-body');
+  if(!body)return;
+  const freq=document.getElementById('freq-'+evtId)?.value||'';
+  const months=monthSel[evtId]?Array.from(monthSel[evtId]).sort((a,b)=>a-b).map(i=>MONTHS[i]).join(', '):'';
+  const freqStr=freq==='Monthly'?'Monthly (all months)':freq?(months?`${freq} · ${months}`:`${freq} · months not selected`):'Not configured';
+  const flds=fieldsFor(evtId,currentCT);
+  body.innerHTML=`
+    <div class="freq-info">📅 <strong>${evtId.toUpperCase()}</strong> — ${freqStr} &nbsp;|&nbsp; Contract: ${currentCT}</div>
+    <div style="font-size:11px;color:var(--t2);margin-bottom:10px">Each field: pick a rule type → controls update dynamically. Blue pill = live preview.</div>
+    ${flds.map(f=>`<div class="rule-row">
+      <div class="rl">${f.lbl}${f.req?` <span class="req">*</span>`:''}</div>
+      <div class="rc" id="rc-${evtId}-${f.id}">${buildRC(evtId,f.id)}</div>
+      <div class="rreset" onclick="resetRC('${evtId}','${f.id}')" title="Reset">×</div>
+    </div>`).join('')}
+    <div class="rsumm">
+      <div class="rsumm-t">Rule summary — ${evtId}</div>
+      <div class="rsumm-g" id="rsumm-${evtId}"></div>
+    </div>`;
+  refreshSumm(evtId);
+}
+function buildRC(evtId,fid){
+  const s=getRS(evtId)[fid];const rt=getRt(s.v)||RT[0];let h='';
+  h+=`<select class="rsel" onchange="rcType('${evtId}','${fid}',this.value)">`;
+  RT.forEach(r=>{h+=`<option value="${r.v}"${s.v===r.v?' selected':''}>${r.lbl}</option>`;});
+  h+=`</select>`;
+  if(rt.params)rt.params.forEach(p=>{
+    if(p.t==='w'){h+=`<span class="rword">${p.tx}</span>`;}
+    else if(p.t==='s'){h+=`<select class="rsel" onchange="rcP('${evtId}','${fid}','${p.k}',this.value)">`;p.opts.forEach(o=>{h+=`<option${s[p.k]===o?' selected':''}>${o}</option>`;});h+=`</select>`;}
+    else if(p.t==='n'){h+=`<input class="rnum" type="number" min="${p.mn}" max="${p.mx}" value="${s[p.k]!==undefined?s[p.k]:p.def}" oninput="rcP('${evtId}','${fid}','${p.k}',this.value)">`;}
+    else if(p.t==='mm'){
+      const sel=s[p.k]||['January','April','July'];
+      h+=`<div style="display:flex;flex-wrap:wrap;gap:3px">`;
+      ALL_MONTHS.forEach(m=>{const on=sel.includes(m);h+=`<span style="padding:2px 5px;border-radius:3px;font-size:10px;font-weight:600;cursor:pointer;border:1px solid var(--b1);background:${on?'var(--ink-bg)':'var(--s1)'};color:${on?'var(--ink-t)':'var(--t1)'}" onclick="toggleMM('${evtId}','${fid}','${p.k}','${m}')">${m.slice(0,3)}</span>`;});
+      h+=`</div>`;
+    }
+  });
+  if(rt.isCond){
+    const nt=getRt(s.then_v)||RT[0];const ne=getRt(s.else_v)||RT[0];
+    h+=`<div class="cond-box" style="flex-basis:100%;margin-top:6px">
+      <div class="cond-hdr"><span class="cbadge cbadge-if">IF</span> condition</div>
+      <div class="cond-branch">If there are ≤ <input class="rnum" type="number" min="1" max="30" value="${s.cond_n||7}" oninput="rcP('${evtId}','${fid}','cond_n',this.value)"> <span class="rword">trading days remaining to end of quarter after rebalance date</span></div>
+      <div class="cond-branch" style="margin-top:5px"><span class="cbadge cbadge-then">THEN</span>
+        <select class="rsel" onchange="rcThenType('${evtId}','${fid}',this.value)">
+          ${RT.filter(r=>!r.isCond).map(r=>`<option value="${r.v}"${s.then_v===r.v?' selected':''}>${r.lbl}</option>`).join('')}
+        </select>
+        ${nt.params?nt.params.map(p=>{
+          if(p.t==='w')return`<span class="rword">${p.tx}</span>`;
+          if(p.t==='s')return`<select class="rsel" onchange="rcThenP('${evtId}','${fid}','${p.k}',this.value)">${p.opts.map(o=>`<option${(s.then_s||{})[p.k]===o?' selected':''}>${o}</option>`).join('')}</select>`;
+          if(p.t==='n')return`<input class="rnum" type="number" min="${p.mn}" max="${p.mx}" value="${(s.then_s||{})[p.k]||p.def}" oninput="rcThenP('${evtId}','${fid}','${p.k}',this.value)">`;
+          return'';
+        }).join(''):''}
+      </div>
+      <div class="cond-branch" style="margin-top:5px"><span class="cbadge cbadge-else">ELSE</span>
+        <select class="rsel" onchange="rcElseType('${evtId}','${fid}',this.value)">
+          ${RT.filter(r=>!r.isCond).map(r=>`<option value="${r.v}"${s.else_v===r.v?' selected':''}>${r.lbl}</option>`).join('')}
+        </select>
+        ${ne.params?ne.params.map(p=>{
+          if(p.t==='w')return`<span class="rword">${p.tx}</span>`;
+          if(p.t==='s')return`<select class="rsel" onchange="rcElseP('${evtId}','${fid}','${p.k}',this.value)">${p.opts.map(o=>`<option${(s.else_s||{})[p.k]===o?' selected':''}>${o}</option>`).join('')}</select>`;
+          if(p.t==='n')return`<input class="rnum" type="number" min="${p.mn}" max="${p.mx}" value="${(s.else_s||{})[p.k]||p.def}" oninput="rcElseP('${evtId}','${fid}','${p.k}',this.value)">`;
+          return'';
+        }).join(''):''}
+      </div>
+    </div>`;
+  }
+  h+=`<span class="rpill">${descRule(evtId,fid)}</span>`;
+  return h;
+}
+function rfld(evtId,fid){const el=document.getElementById(`rc-${evtId}-${fid}`);if(el)el.innerHTML=buildRC(evtId,fid);refreshSumm(evtId);}
+function refreshSumm(evtId){const g=document.getElementById(`rsumm-${evtId}`);if(!g)return;g.innerHTML=fieldsFor(evtId,currentCT).map(f=>`<div class="rs-i"><span class="rs-l">${f.lbl}</span><span class="rs-v">${descRule(evtId,f.id)}</span></div>`).join('');}
+function rcType(e,f,v){getRS(e)[f].v=v;rfld(e,f);}
+function rcP(e,f,k,v){getRS(e)[f][k]=isNaN(v)?v:(parseFloat(v)||0);rfld(e,f);}
+function rcThenType(e,f,v){const s=getRS(e)[f];s.then_v=v;if(!s.then_s)s.then_s={};s.then_s.v=v;rfld(e,f);}
+function rcThenP(e,f,k,v){const s=getRS(e)[f];if(!s.then_s)s.then_s={};s.then_s[k]=isNaN(v)?v:(parseFloat(v)||0);rfld(e,f);}
+function rcElseType(e,f,v){const s=getRS(e)[f];s.else_v=v;if(!s.else_s)s.else_s={};s.else_s.v=v;rfld(e,f);}
+function rcElseP(e,f,k,v){const s=getRS(e)[f];if(!s.else_s)s.else_s={};s.else_s[k]=isNaN(v)?v:(parseFloat(v)||0);rfld(e,f);}
+function toggleMM(e,f,k,m){const s=getRS(e)[f];if(!s[k])s[k]=['January','April','July'];const i=s[k].indexOf(m);if(i>=0)s[k].splice(i,1);else s[k].push(m);rfld(e,f);}
+function resetRC(e,f){getRS(e)[f]=defaultRS();rfld(e,f);}
+
+/* ══════════════════════════════════════
+   SAVE INDEX
+══════════════════════════════════════ */
+function saveIndex(){
+  const name=document.getElementById('reg-name').value.trim();
+  if(!name){toast('Index name is required','err');return;}
+  const newIdx={name,client:'—',agent:'—',style:'—',isin:'NEW'+Date.now().toString().slice(-6),reconst:'Quarterly',rebal:null,review:null,ct:currentCT};
+  INDICES.unshift(newIdx);getAssign(newIdx.isin);filterTable();
+  toast(`"${name}" registered ✓`);
+  showView('v-list',document.querySelectorAll('.ntab')[0]);
+}
+
+/* ══════════════════════════════════════
+   EDIT MODAL
+══════════════════════════════════════ */
+function openEdit(isin){
+  if(!isin)return;
+  const idx=INDICES.find(x=>x.isin===isin);if(!idx)return;
+  editingIsin=isin;
+  document.getElementById('edit-title').textContent=idx.name;
+  document.getElementById('edit-sub').textContent=`${idx.client} · ${idx.isin} · ${idx.ct}`;
+  document.getElementById('edit-name').value=idx.name;
+  document.getElementById('edit-client').value=idx.client;
+  document.getElementById('edit-agent').value=idx.agent;
+  document.getElementById('edit-reconst').value=idx.reconst||'';
+  document.getElementById('edit-rebal').value=idx.rebal||'';
+  document.getElementById('edit-review').value=idx.review||'';
+  document.getElementById('edit-ct').value=idx.ct||'Black Label';
+  // reset tabs to details
+  document.querySelectorAll('#ov-edit .mpanel').forEach(p=>p.classList.remove('on'));
+  document.getElementById('edit-details').classList.add('on');
+  document.querySelectorAll('#ov-edit .mtab').forEach(t=>t.classList.remove('on'));
+  document.querySelector('#ov-edit .mtab').classList.add('on');
+  openOv('ov-edit');
+}
+function saveEdit(){
+  const idx=INDICES.find(x=>x.isin===editingIsin);if(!idx)return;
+  idx.name=document.getElementById('edit-name').value.trim()||idx.name;
+  idx.client=document.getElementById('edit-client').value.trim()||idx.client;
+  idx.agent=document.getElementById('edit-agent').value.trim()||idx.agent;
+  idx.reconst=document.getElementById('edit-reconst').value||null;
+  idx.rebal=document.getElementById('edit-rebal').value||null;
+  idx.review=document.getElementById('edit-review').value||null;
+  idx.ct=document.getElementById('edit-ct').value;
+  filterTable();closeOv('ov-edit');toast(`"${idx.name}" updated ✓`);
+}
+function delIdx(isin){
+  if(!confirm('Delete this index?'))return;
+  const i=INDICES.findIndex(x=>x.isin===isin);if(i>=0){INDICES.splice(i,1);filterTable();toast('Index deleted');}
+}
+
+/* ══════════════════════════════════════
+   WORKFLOW
+══════════════════════════════════════ */
+function renderWF(isin){
+  const idx=INDICES.find(x=>x.isin===isin);
+  const el=document.getElementById('wf-content');if(!el)return;
+  if(!idx){el.innerHTML='';return;}
+  const evts=[];
+  if(idx.reconst)evts.push({id:'reconst',lbl:'Reconstitution'});
+  if(idx.rebal)evts.push({id:'rebal',lbl:'Rebalance'});
+  if(idx.review)evts.push({id:'review_',lbl:'Review'});
+  if(!evts.length){el.innerHTML='<div style="color:var(--t2);font-size:12px;padding:16px 0;text-align:center">No events configured.</div>';return;}
+  if(!evts.find(e=>e.id===activeWFEvt))activeWFEvt=evts[0].id;
+  const evtId=activeWFEvt.replace('review_','ipo');
+  const steps=WF_STEPS[evtId]||WF_STEPS.reconst;
+  const prog=wfProg(isin,evtId);const pct=prog.total?Math.round(prog.done/prog.total*100):0;
+  el.innerHTML=`
+    <div class="wf-tabs">${evts.map(e=>`<div class="wf-tab${e.id===activeWFEvt?' on':''}" onclick="switchWFEvt('${isin}','${e.id}',this)">${e.lbl} <span style="opacity:.6;font-size:10px">${Math.round(wfProg(isin,e.id.replace('review_','ipo')).done/Math.max(wfProg(isin,e.id.replace('review_','ipo')).total,1)*100)}%</span></div>`).join('')}</div>
+    <div class="wf-prog-txt"><span>Progress</span><span>${prog.done}/${prog.total} steps</span></div>
+    <div class="wf-bar"><div class="wf-fill" style="width:${pct}%"></div></div>
+    <div class="wf-steps">
+      ${steps.map(step=>{
+        const done=getWF(isin,evtId,step)==='done';
+        return`<div class="wf-step${done?' done':''}">
+          <div class="wf-ico">${done?'✓':'○'}</div>
+          <div class="wf-lbl">${WF_LABELS[step]||step}</div>
+          <div class="wf-date">${WF_DATES[step]||'—'}</div>
+          <div class="wf-acts">${done
+            ?`<button class="wbtn wbtn-undo" onclick="setWF('${isin}','${evtId}','${step}','todo')">Undo</button>`
+            :`<button class="wbtn wbtn-done" onclick="setWF('${isin}','${evtId}','${step}','done')">Mark done</button>`
+          }</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="wf-bulk">
+      <button class="btn btn-sm" onclick="markAll('${isin}','${evtId}','done')">✓ Mark all done</button>
+      <button class="btn btn-sm" onclick="markAll('${isin}','${evtId}','todo')">↺ Reset all</button>
+    </div>`;
+}
+function switchWFEvt(isin,id,el){activeWFEvt=id;document.querySelectorAll('.wf-tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');renderWF(isin);}
+function markAll(isin,evtId,v){(WF_STEPS[evtId]||[]).forEach(s=>setWF(isin,evtId,s,v));renderWF(isin);}
+
+/* ══════════════════════════════════════
+   ANALYSTS
+══════════════════════════════════════ */
+function renderAnalysts(isin){
+  const el=document.getElementById('an-content');if(!el)return;
+  const idx=INDICES.find(x=>x.isin===isin);if(!idx){el.innerHTML='';return;}
+  const asgn=getAssign(isin);
+  const aa=USERS.find(u=>u.id===asgn.a)||ANALYSTS[0];
+  const ab=USERS.find(u=>u.id===asgn.b)||ANALYSTS[1]||ANALYSTS[0];
+  const canAsgn=can('assign');
+  el.innerHTML=`
+    <div style="padding:8px 10px;background:var(--ink-bg);border:1px solid var(--ink);border-radius:var(--r);font-size:11px;color:var(--ink-t);margin-bottom:14px">
+      ℹ Analysts are assigned automatically via round-robin. ${canAsgn?'You can override below as Admin/Manager.':'Contact Admin to reassign.'}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div>
+        <label class="flbl" style="margin-bottom:5px;display:block">Analyst A</label>
+        <select class="fsel" id="asgn-a" ${canAsgn?'':'disabled'}>
+          ${ANALYSTS.map(a=>`<option value="${a.id}"${asgn.a===a.id?' selected':''}>${a.name}</option>`).join('')}
+        </select>
+        <div class="analyst-card" style="margin-top:8px">
+          <div class="analyst-av">${aa.av}</div>
+          <div><div style="font-size:12px;font-weight:600">${aa.name}</div><div style="font-size:10px;color:var(--t2)">${aa.email}</div></div>
+        </div>
+      </div>
+      <div>
+        <label class="flbl" style="margin-bottom:5px;display:block">Analyst B</label>
+        <select class="fsel" id="asgn-b" ${canAsgn?'':'disabled'}>
+          ${ANALYSTS.map(a=>`<option value="${a.id}"${asgn.b===a.id?' selected':''}>${a.name}</option>`).join('')}
+        </select>
+        <div class="analyst-card" style="margin-top:8px">
+          <div class="analyst-av">${ab.av}</div>
+          <div><div style="font-size:12px;font-weight:600">${ab.name}</div><div style="font-size:10px;color:var(--t2)">${ab.email}</div></div>
+        </div>
+      </div>
+    </div>
+    ${canAsgn?`<div style="margin-top:14px"><button class="btn btn-primary" onclick="saveAsgn('${isin}')">Save assignment</button></div>`:''}`;
+}
+function saveAsgn(isin){const a=document.getElementById('asgn-a');const b=document.getElementById('asgn-b');if(a&&b){ASSIGNMENTS[isin]={a:a.value,b:b.value};filterTable();renderAnalysts(isin);toast('Assignment saved ✓');}}
+
+/* ══════════════════════════════════════
+   EDIT CALENDAR TAB
+══════════════════════════════════════ */
+function renderEditCal(isin){
+  const el=document.getElementById('ec-content');if(!el)return;
+  const sampleRows=[
+    {lbl:'Selection date',date:'Sep 12, 2025',rule:descRule('reconst','selection')},
+    {lbl:'Weight freeze',date:'Sep 22, 2025',rule:descRule('reconst','weightfreeze')},
+    {lbl:'QC date',date:'Sep 23, 2025',rule:descRule('reconst','qc')},
+    {lbl:'Announcement',date:'Sep 24, 2025',rule:descRule('reconst','pubannounce')},
+    {lbl:'Client comm.',date:'Sep 25, 2025',rule:descRule('reconst','clientcomm')},
+    {lbl:'Effective date',date:'Sep 26, 2025',rule:descRule('reconst','effective')},
+  ];
+  el.innerHTML=`
+    <div style="font-size:11px;color:var(--t2);margin-bottom:12px">Next event: <strong style="color:var(--t0)">Q3 2025 Reconstitution</strong></div>
+    <table style="width:100%;border-collapse:collapse;font-size:11px">
+      <thead><tr>
+        <th style="text-align:left;padding:6px 10px;background:var(--s1);border-bottom:1px solid var(--b1);font-size:10px;color:var(--t2);font-weight:600">Date type</th>
+        <th style="text-align:left;padding:6px 10px;background:var(--s1);border-bottom:1px solid var(--b1);font-size:10px;color:var(--t2);font-weight:600">Date</th>
+        <th style="text-align:left;padding:6px 10px;background:var(--s1);border-bottom:1px solid var(--b1);font-size:10px;color:var(--t2);font-weight:600">Rule applied</th>
+      </tr></thead>
+      <tbody>${sampleRows.map((r,i)=>`<tr style="background:${i%2?'var(--s1)':'var(--s0)'}">
+        <td style="padding:6px 10px;font-weight:600">${r.lbl}</td>
+        <td style="padding:6px 10px;font-family:var(--fm)">${r.date}</td>
+        <td style="padding:6px 10px;color:var(--t2);font-style:italic">${r.rule}</td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+}
+
+/* ══════════════════════════════════════
+   QUICK CAL MODAL (from table icon)
+══════════════════════════════════════ */
+function openQuickCal(isin){
+  const idx=INDICES.find(x=>x.isin===isin);
+  document.getElementById('qcal-title').textContent=idx?idx.name:'Review calendar';
+  const evts=[];
+  if(idx?.reconst)evts.push({id:'reconst',lbl:'Reconstitution'});
+  if(idx?.rebal)evts.push({id:'rebal',lbl:'Rebalance'});
+  activeQCalEvt=evts[0]?.id||'reconst';
+  document.getElementById('qcal-tabs').innerHTML=evts.map(e=>`<div class="rb-tab${e.id===activeQCalEvt?' on':''}" onclick="switchQCalEvt('${e.id}',this)">${e.lbl}</div>`).join('');
+  renderQCal();openOv('ov-cal');
+}
+function switchQCalEvt(id,el){activeQCalEvt=id;document.querySelectorAll('#qcal-tabs .rb-tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');renderQCal();}
+function chgQ(d){qCalQ+=d;if(qCalQ>4){qCalQ=1;qCalY++;}if(qCalQ<1){qCalQ=4;qCalY--;}renderQCal();}
+function renderQCal(){
+  document.getElementById('qcal-q').textContent=`Q${qCalQ} ${qCalY}`;
+  const flds=fieldsFor(activeQCalEvt,'Black Label');
+  const rows=flds.map(f=>({lbl:f.lbl,date:WF_DATES[f.id]||'—',rule:descRule(activeQCalEvt,f.id),color:CAL_COLORS[f.id]||'var(--ink)'}));
+  document.getElementById('qcal-grid').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      ${rows.map(r=>`<div style="background:var(--s1);border:1px solid var(--b1);border-left:3px solid ${r.color};border-radius:var(--r);padding:9px 11px">
+        <div style="font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.4px;font-weight:600;margin-bottom:3px">${r.lbl}</div>
+        <div style="font-size:11px;color:var(--t2);margin-bottom:5px;font-style:italic">${r.rule}</div>
+        <div style="font-size:13px;font-weight:700;font-family:var(--fm)">${r.date}</div>
+      </div>`).join('')}
+    </div>`;
+}
+
+/* ══════════════════════════════════════
+   CALENDAR VIEW PAGE
+══════════════════════════════════════ */
+function buildCalEvts(){
+  const ev={};const add=(d,l,t,i)=>{if(!ev[d])ev[d]=[];ev[d].push({l,t,i});};
+  [['2025-09-12','Selection','selection','INDXX Blockchain Ecosystem Index'],
+   ['2025-09-19','Prelim','prelim','INDXX Blockchain Ecosystem Index'],
+   ['2025-09-22','Wt. Freeze','weightfreeze','INDXX Blockchain Ecosystem Index'],
+   ['2025-09-23','QC','qc','INDXX Blockchain Ecosystem Index'],
+   ['2025-09-24','Announce','pubannounce','INDXX Blockchain Ecosystem Index'],
+   ['2025-09-25','Client Comm.','clientcomm','INDXX Blockchain Ecosystem Index'],
+   ['2025-09-26','Effective ✦','effective','INDXX Blockchain Ecosystem Index'],
+   ['2025-09-26','Rebal eff.','effective','INDXX Nuclear Energy Industry Index'],
+   ['2025-09-30','Announce','pubannounce','INDXX Global Financial Exchanges Index'],
+   ['2025-10-15','Selection','selection','Indxx Israel Defense Index'],
+   ['2025-10-28','Wt. Freeze','weightfreeze','Indxx Israel Defense Index'],
+   ['2025-10-29','Announce','pubannounce','Indxx Israel Defense Index'],
+   ['2025-10-30','Client Comm.','clientcomm','Indxx Israel Defense Index'],
+   ['2025-10-31','Effective ✦','effective','Indxx Israel Defense Index'],
+  ].forEach(([d,l,t,i])=>add(d,l,t,i));
+  return ev;
+}
+function renderCalView(){
+  const y=calDate.getFullYear();const m=calDate.getMonth();
+  document.getElementById('cal-month-lbl').textContent=calDate.toLocaleString('default',{month:'long',year:'numeric'});
+  const fd=new Date(y,m,1).getDay();const dim=new Date(y,m+1,0).getDate();
+  const evts=buildCalEvts();const today=new Date();
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let cells=days.map(d=>`<div class="cal-hdr">${d}</div>`).join('');
+  for(let i=0;i<fd;i++)cells+=`<div class="cal-cell empty"></div>`;
+  for(let d=1;d<=dim;d++){
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday=d===today.getDate()&&m===today.getMonth()&&y===today.getFullYear();
+    const isWk=new Date(y,m,d).getDay()===0||new Date(y,m,d).getDay()===6;
+    const isHol=Object.values(HOLIDAYS).flat().includes(ds);
+    const dayEvts=(evts[ds]||[]).filter(e=>calFilter==='all'||e.t===calFilter);
+    cells+=`<div class="cal-cell${isToday?' today':''}${isWk?' wknd':''}${isHol?' hol':''}">
+      <div class="cal-dn${isToday?' today-n':''}">${d}${isHol?'🔴':''}</div>
+      ${dayEvts.slice(0,3).map(e=>`<div class="cal-ev" style="background:${CAL_COLORS[e.t]||'#888'}22;color:${CAL_COLORS[e.t]||'#888'}" title="${e.i}">${e.l}</div>`).join('')}
+      ${dayEvts.length>3?`<div style="font-size:9px;color:var(--t3)">+${dayEvts.length-3}</div>`:''}
+    </div>`;
+  }
+  document.getElementById('cal-grid-wrap').innerHTML=`<div class="cal-outer">${cells}</div>`;
+  const monthEvts=Object.entries(evts).filter(([d])=>d.startsWith(`${y}-${String(m+1).padStart(2,'0')}`)).flatMap(([d,es])=>es.map(e=>({d,...e}))).filter(e=>calFilter==='all'||e.t===calFilter).sort((a,b)=>a.d.localeCompare(b.d));
+  document.getElementById('cal-list').innerHTML=monthEvts.length?`<div style="font-size:11px;font-weight:700;color:var(--t2);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">${monthEvts.length} event${monthEvts.length!==1?'s':''} this month</div>`+monthEvts.map(e=>{const idx=INDICES.find(x=>x.name===e.i);const asgn=idx?getAssign(idx.isin):null;const aa=asgn?USERS.find(u=>u.id===asgn.a):null;return`<div class="cal-list-item" style="border-left-color:${CAL_COLORS[e.t]||'var(--ink)'}"><span style="font-family:var(--fm);font-weight:600;flex-shrink:0">${e.d}</span><span style="font-weight:600;color:${CAL_COLORS[e.t]||'var(--ink)'};flex-shrink:0">${e.l}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.i}</span>${aa?`<span style="font-size:10px;color:var(--t3);flex-shrink:0">${aa.name.split(' ')[0]}</span>`:''}</div>`;}).join(''):'<div style="color:var(--t2);font-size:12px;padding:12px 0;text-align:center">No events match filter for this month.</div>';
+}
+function calNav(d){calDate=new Date(calDate.getFullYear(),calDate.getMonth()+d,1);renderCalView();}
+function setCalFilter(f,el){calFilter=f;document.querySelectorAll('#cal-filter-chips .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');renderCalView();}
+
+/* ══════════════════════════════════════
+   RBAC
+══════════════════════════════════════ */
+function updateTopbar(){
+  document.getElementById('nav-av').textContent=CU.av;
+  document.getElementById('nav-nm').textContent=CU.name.split(' ')[0];
+  const rb=document.getElementById('nav-role');rb.textContent=CU.role;rb.className=`role-badge role-${CU.role}`;
+  document.getElementById('reg-btn').style.display=can('reg')?'':'none';
+}
+function openHolidayModal(){openOv('ov-holidays');renderHolTable();}
+function renderRBAC(){
+  const ul=document.getElementById('rbac-users');
+  ul.innerHTML=USERS.map(u=>`<div class="user-row${CU.id===u.id?' on':''}" onclick="switchUser('${u.id}')">
+    <div class="analyst-av" style="width:32px;height:32px;font-size:11px">${u.av}</div>
+    <div style="flex:1"><div style="font-size:12px;font-weight:600">${u.name}</div><div style="font-size:10px;color:var(--t2)">${u.email}</div></div>
+    <span class="role-badge role-${u.role}">${u.role}</span>
+    ${CU.id===u.id?'<span style="font-size:10px;color:var(--ink);font-weight:700">● Active</span>':''}
+  </div>`).join('');
+  const mtx=document.getElementById('rbac-matrix');
+  mtx.innerHTML=Object.entries(PERMS).map(([role,p])=>`<tr><td style="padding:5px 8px;font-weight:600">${role}</td><td style="padding:5px 8px;text-align:center">${p.edit?'✓':'—'}</td><td style="padding:5px 8px;text-align:center">${p.del?'✓':'—'}</td><td style="padding:5px 8px;text-align:center">${p.assign?'✓':'—'}</td><td style="padding:5px 8px;text-align:center">${p.reg?'✓':'—'}</td></tr>`).join('');
+}
+function switchUser(uid){CU=USERS.find(u=>u.id===uid)||USERS[0];updateTopbar();renderRBAC();filterTable();toast(`Switched to ${CU.name} (${CU.role})`);}
+
+/* ══════════════════════════════════════
+   HOLIDAYS
+══════════════════════════════════════ */
+function renderHolTable(){
+  const all=[...new Set(Object.values(HOLIDAYS).flat())].sort();
+  const filterRegion=holFilter;
+  const filtered=filterRegion==='All'?all:all.filter(d=>HOLIDAYS[filterRegion]&&HOLIDAYS[filterRegion].includes(d));
+  const rows=filtered.map(d=>{
+    const dt=new Date(d+'T00:00:00');const day=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dt.getDay()];const isWk=dt.getDay()===0||dt.getDay()===6;
+    const cols=HOL_REGIONS.map(r=>`<td style="text-align:center;padding:4px 6px">${HOLIDAYS[r]?.includes(d)?`<span class="hol-dot" style="background:${holFilter==='All'||r===holFilter?'var(--ink)':'var(--s2)'};color:${holFilter==='All'||r===holFilter?'#fff':'var(--t3)'}">✓</span>`:''}</td>`).join('');
+    return`<tr style="background:${isWk?'var(--err-bg)':'var(--s0)'}"><td style="padding:4px 10px;font-family:var(--fm);font-size:11px">${d}</td><td style="padding:4px 8px;font-size:11px;color:var(--t2)">${day}</td>${cols}</tr>`;
+  }).join('');
+  document.getElementById('hol-table-wrap').innerHTML=`<table class="hol-tbl"><thead><tr><th>Date</th><th>Day</th>${HOL_REGIONS.map(r=>`<th style="text-align:center;color:${holFilter==='All'||r===holFilter?'var(--ink)':'var(--t2)'}">${r}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+function setHolFilter(r,el){holFilter=r;document.querySelectorAll('#hol-region-filter .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');renderHolTable();}
+
+/* ══════════════════════════════════════
+   REPORTS
+══════════════════════════════════════ */
+const REP_META={
+  full:{title:'Full review calendar',cols:['Index','Event','Contract','Selection','Wt. Freeze','QC','Announcement','Client Comm.','Effective']},
+  effective:{title:'Effective dates only',cols:['Index','Event type','Frequency','Effective date','Quarter']},
+  selection:{title:'Selection dates',cols:['Index','Event type','Selection date','Rule','Days to effective']},
+  clientcomm:{title:'Client communications',cols:['Index','Event type','Client comm. date','Effective date']},
+  ops:{title:'Operations checklist',cols:['Index','QC date','Wt. Freeze','Announcement','Effective','Status']},
+  special:{title:'Special events log',cols:['Index','Event type','Trigger','Details','Date']},
+};
+const REP_ROWS=[
+  ['INDXX Blockchain Ecosystem Index','Reconstitution','Black Label','Sep 12','Sep 22','Sep 23','Sep 24','Sep 25','Sep 26, 2025'],
+  ['INDXX Nuclear Energy Industry Index','Reconstitution','White Label','Mar 15','Mar 22','Mar 24','Mar 25','Mar 26','Mar 28, 2025'],
+  ['Indxx Israel Defense Index','Rebalance','Black Label','—','Jun 20','Jun 22','Jun 23','Jun 24','Jun 27, 2025'],
+  ['INDXX Semiconductor Equipment Index','Reconstitution','Black Label','May 30','Jun 11','Jun 13','Jun 16','Jun 17','Jun 20, 2025'],
+  ['Indxx Europe Infrastructure Index','Rebalance','Calculation','—','Nov 21','Nov 24','Nov 25','Nov 26','Nov 28, 2025'],
+];
+function selectReport(id,el){currentReport=id;document.querySelectorAll('.rep-type').forEach(r=>r.classList.remove('on'));el.classList.add('on');genReport();}
+function genReport(){
+  const meta=REP_META[currentReport];const from=document.getElementById('rep-from')?.value;const to=document.getElementById('rep-to')?.value;
+  document.getElementById('rep-title').textContent=meta.title;
+  document.getElementById('rep-meta').textContent=`${from||'—'} to ${to||'—'} · All indices`;
+  const tbl=document.getElementById('rep-table');
+  tbl.querySelector('thead').innerHTML=`<tr>${meta.cols.map(c=>`<th>${c}</th>`).join('')}</tr>`;
+  tbl.querySelector('tbody').innerHTML=REP_ROWS.map(r=>`<tr>${r.slice(0,meta.cols.length).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+}
+function dlCSV(){
+  const meta=REP_META[currentReport];
+  const csv=[meta.cols.join(','),...REP_ROWS.map(r=>r.slice(0,meta.cols.length).join(','))].join('\n');
+  const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(new Blob([csv],{type:'text/csv'})),download:`indxx_${currentReport}_${new Date().toISOString().slice(0,10)}.csv`});
+  a.click();toast('CSV downloaded ✓');
+}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+function toast(msg,type){const t=document.getElementById('toast');t.textContent=msg;t.style.background=type==='err'?'var(--err)':'var(--t0)';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2800);}
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+renderStrip();filterTable();renderCalView();genReport();updateTopbar();initRbTabs();
+</script>
+</body>
+</html>
